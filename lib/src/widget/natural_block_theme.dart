@@ -139,16 +139,20 @@ class NaturalBlockTheme {
     );
   }
 
-  /// The style one run draws with: [base], then its tone, emphasis and custom
-  /// marking, at [baseSize] scaled by [fontScaleFor]. The size comes
-  /// only from these: a `fontSize` in the tone, emphasis or custom styles is
-  /// not used.
+  /// The style one run draws with: [base], then its tone and emphasis, then
+  /// [kind], the look of the kind of run it is, such as [custom] for a
+  /// custom, at [baseSize] scaled by [fontScaleFor]. The size comes only from
+  /// these: a `fontSize` in the tone, emphasis or [kind] styles is not used.
   ///
   /// The space a `height` in [base] adds to the font's own line height stays
   /// the same in pixels at every size, so a large line carries no more space
   /// than a body line, its glyphs never reach into the next line, and a blank
   /// line looks the same next to either.
-  TextStyle styleFor(SpanDecoration decoration, {required double baseSize}) {
+  TextStyle styleFor(
+    SpanDecoration decoration, {
+    required double baseSize,
+    TextStyle? kind,
+  }) {
     final scale = fontScaleFor(decoration.sizeOffset);
     final bodyHeight = base.height;
     final style = base
@@ -158,7 +162,7 @@ class NaturalBlockTheme {
           Tone.none => null,
         })
         .merge(decoration.isEmphasized ? emphasis : null)
-        .merge(decoration.isCustom ? custom : null);
+        .merge(kind);
     final fontHeight = bodyHeight == null ? 0.0 : _fontHeightOf(style);
     return style.copyWith(
       fontSize: baseSize * scale,

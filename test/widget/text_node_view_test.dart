@@ -5,8 +5,7 @@ import 'package:natural_block_flutter/natural_block_flutter.dart';
 import '../rendered_spans.dart';
 
 void main() {
-  TextSpanNode custom(String text) =>
-      TextSpanNode(text: text, decoration: SpanDecoration(isCustom: true));
+  CustomSpanNode custom(String text) => CustomSpanNode(text: text);
 
   Future<void> pumpRuns(
     WidgetTester tester,

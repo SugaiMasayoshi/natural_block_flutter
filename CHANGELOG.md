@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Breaking: built on natural_block's `CustomSpanNode`. A custom run is that
+  node, which is what goes to the `customs` handlers, and
+  `NaturalBlockTheme.styleFor` takes `kind`, the look of the kind of run,
+  such as `custom` for a custom, where it took the custom marking from the
+  `SpanDecoration`.
 - Breaking: built on natural_block's one-line `TextNode`. `TextNodeView`
   draws one line as one `Text.rich`, so a blank line is a body line with no
   special case, and a `text` builder is called once for each line.

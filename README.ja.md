@@ -122,7 +122,8 @@ NaturalBlockView(
 | `tableCellPadding`、`tableBorder`、`striped`、`tableStripe` | 表 |
 | `raw`、`rawPadding`、`rawDecoration`、`rawScrollsHorizontally` | コードの区間 |
 
-`styleFor(decoration, baseSize: ...)` は、区間を描くときのスタイルを返します。
+`styleFor(decoration, baseSize: ..., kind: ...)` は、区間を描くときのスタイルを返します。
+`kind` には区間の種類の見た目を渡します。カスタムの区間なら `custom` です。
 `base` に `height` を書くと、行の上下に足される余白は、`:+` や `:-` で大きさを
 変えても同じピクセル数のままです。大きな行だけ間が広がることはありません。
 `rawDecoration` の色は、文中のコードの背景にも使います。

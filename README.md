@@ -121,7 +121,9 @@ than the app's, take the colors from it first with `resolve(scheme)`.
 | `tableCellPadding`, `tableBorder`, `striped`, `tableStripe` | Tables |
 | `raw`, `rawPadding`, `rawDecoration`, `rawScrollsHorizontally` | Code regions |
 
-`styleFor(decoration, baseSize: ...)` gives the style a run is drawn with.
+`styleFor(decoration, baseSize: ..., kind: ...)` gives the style a run is
+drawn with. `kind` is the look of the kind of run, such as `custom` for a
+custom run.
 With a `height` in `base`, the space it adds around a line stays the same
 number of pixels at every `:+` and `:-` size, so a large line carries no
 wider gap than a body line.

@@ -110,9 +110,11 @@ typedef _SpanInputs = ({
   final disposes = <VoidCallback>[];
   final baseSize = from.rootStyle.fontSize ?? kDefaultFontSize;
   InlineSpan spanOf(InlineNode run) {
-    final style = theme.styleFor(run.decoration, baseSize: baseSize);
+    TextStyle styleOf({TextStyle? kind}) =>
+        theme.styleFor(run.decoration, baseSize: baseSize, kind: kind);
     switch (run) {
       case RawSpanNode():
+        final style = styleOf();
         return TextSpan(
           text: run.text,
           style: style
@@ -124,33 +126,35 @@ typedef _SpanInputs = ({
         );
 
       case TextSpanNode():
+        return TextSpan(text: run.text, style: styleOf());
+
+      case CustomSpanNode():
+        final style = styleOf(kind: theme.custom);
+        final custom = CustomRun(
+          text: run.text,
+          style: style,
+          theme: theme,
+          decoration: run.decoration,
+          withContext: withContext,
+        );
         RunRendering? claimed;
-        if (run.decoration.isCustom) {
-          final custom = CustomRun(
-            text: run.text,
-            style: style,
-            theme: theme,
-            decoration: run.decoration,
-            withContext: withContext,
-          );
-          for (final handler in from.customs) {
-            try {
-              claimed = handler(custom);
-            } catch (exception, stack) {
-              FlutterError.reportError(
-                FlutterErrorDetails(
-                  exception: exception,
-                  stack: stack,
-                  library: 'natural_block_flutter',
-                  context: ErrorDescription(
-                    'while a RunHandler drew "${run.text}"',
-                  ),
+        for (final handler in from.customs) {
+          try {
+            claimed = handler(custom);
+          } catch (exception, stack) {
+            FlutterError.reportError(
+              FlutterErrorDetails(
+                exception: exception,
+                stack: stack,
+                library: 'natural_block_flutter',
+                context: ErrorDescription(
+                  'while a RunHandler drew "${run.text}"',
                 ),
-              );
-              claimed = null;
-            }
-            if (claimed != null) break;
+              ),
+            );
+            claimed = null;
           }
+          if (claimed != null) break;
         }
 
         if (claimed != null) disposes.add(claimed.dispose);
