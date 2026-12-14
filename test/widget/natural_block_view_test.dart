@@ -20,7 +20,7 @@ void main() {
           home: SelectionArea(
             onSelectionChanged: (content) => selected = content,
             child: NaturalBlockView(
-              source: '^a^b^\nc :@x:@ d\n`raw`\ne',
+              source: '^a^b^\nc @`x` d\n`raw`\ne',
               // ignore: non_const_argument_for_const_parameter
               customs: [boxed],
             ),
@@ -87,7 +87,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: NaturalBlockView(
-            source: ':@x:@\n```\nr\n```',
+            source: '@`x`\n```\nr\n```',
             // ignore: non_const_argument_for_const_parameter
             builders: NaturalBlockBuilders(raw: raw),
             // ignore: non_const_argument_for_const_parameter
@@ -121,7 +121,7 @@ void main() {
         data: MediaQueryData(size: Size(width, 600)),
         child: MaterialApp(
           // ignore: non_const_argument_for_const_parameter
-          home: NaturalBlockView(source: ':@x:@', customs: customs),
+          home: NaturalBlockView(source: '@`x`', customs: customs),
         ),
       );
 
@@ -173,11 +173,11 @@ void main() {
         home: NaturalBlockView(source: source, customs: customs),
       );
 
-      await tester.pumpWidget(view('<one :@a:@\n<two :@b:@'));
+      await tester.pumpWidget(view('<one @`a`\n<two @`b`'));
       expect(calls, 2, reason: 'both lines built their custom span');
 
       calls = 0;
-      await tester.pumpWidget(view('<ONE :@a:@\n<two :@b:@'));
+      await tester.pumpWidget(view('<ONE @`a`\n<two @`b`'));
 
       expect(calls, 1, reason: 'only the edited line builds its spans again');
     });
@@ -194,7 +194,7 @@ void main() {
         List<RunHandler>? customs,
       }) => MaterialApp(
         home: NaturalBlockView(
-          source: ':@tap:@',
+          source: '@`tap`',
           theme: theme,
           // ignore: non_const_argument_for_const_parameter
           builders: builders,

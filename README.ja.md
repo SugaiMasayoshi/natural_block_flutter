@@ -82,8 +82,9 @@ class Example extends StatelessWidget {
   テーマでも、アプリの `ColorScheme` から決めます。
 - `builders`：ノードの種類ごとに、描くウィジェットを差し替える
   `NaturalBlockBuilders`。
-- `customs`：カスタムの区間（`:@...:@`）のハンドラ。既定は空なので、カスタムの
-  区間は見た目が付くだけで、何も起きません。
+- `customs`：文中のカスタム（`` @`...` ``）のハンドラ。既定は空なので、文中の
+  カスタムは見た目が付くだけで、何も起きません。ブロックのカスタムは
+  `builders` の `custom` が描きます（下の「カスタムのブロック」）。
 
 `customs` と `builders` は `const` でなければなりません。そうでないとアナライザが
 警告します。ハンドラとビルダはトップレベルの関数として書いてください。
@@ -132,11 +133,10 @@ NaturalBlockView(
 両方を持つ等幅のフォントを `raw` に指定してください。
 罫線や枠を消すには、`const TableBorder()` や `const BoxDecoration()` を渡します。
 
-## カスタムの区間
+## 文中のカスタム
 
-パーサは区間にカスタムの印を付けるだけです。文字がそのまま中身で、それが何を
-意味するかはハンドラが決めます。各区間は `customs` のハンドラに順に渡され、
-ハンドラは `null` を返して見送れます。
+`` @`...` `` の中身が何を意味するかは、ハンドラが決めます。各カスタムは
+`customs` のハンドラに順に渡され、ハンドラは `null` を返して見送れます。
 
 ### タップできる文字
 
@@ -185,11 +185,11 @@ RunRendering? mentions(CustomRun run) {
 
 ### 画像
 
-画像は、中身が `image(<url>)` のカスタムの区間として書きます。
+画像は、中身が `image(<url>)` の文中のカスタムとして書きます。
 
 ```dart
 NaturalBlockView(
-  source: ':@image(https://example.com/a.png):@',
+  source: '@`image(https://example.com/a.png)`',
   customs: const [NaturalBlockImages.network],
 );
 ```
@@ -237,12 +237,30 @@ NaturalBlockView(
 
 引数を取る中身を自分で作るときは、`image(...)` と同じ形にします。
 `payloadArgument(run.text, 'note')` は `note(...)` の括弧の中を返し、そうでない
-区間なら null を返します。ハンドラの中でも、木から拾った文字にも使えます。
+中身なら null を返します。ハンドラの中でも、木から拾った文字にも使えます。
+複数の値は、カンマで区切って `splitArguments` で分けます。
+
+## カスタムのブロック
+
+行頭の `` @``` `` で書くブロックのカスタム（`CustomNode`）は、`builders` の
+`custom` が描きます。フェンスの行の後ろが `payload`、次の行からが `text` です。
+既定の `buildCustomNode` は `text` を raw のブロックとして描き、`text` が空なら
+何も描きません。知らないカスタムでも、書いた文字は読めます。
+
+```dart
+Widget notes(CustomNode node, NaturalBlockScope scope) =>
+    switch (payloadParts(node.payload)) {
+      (name: 'note', argument: _) => const SizedBox.shrink(),
+      _ => buildCustomNode(node, scope),
+    };
+
+const builders = NaturalBlockBuilders(custom: notes);
+```
 
 ## ビルダ
 
 `NaturalBlockBuilders` は、ノードの種類ごとに1つのビルダを持ちます：`row`、
-`cell`、`column`、`table`、`tableCell`、`text`、`raw`、`spacer`。それぞれの既定は、その
+`cell`、`column`、`table`、`tableCell`、`text`、`raw`、`custom`、`spacer`。それぞれの既定は、その
 種類をいつもどおりに描くものなので、変えるものだけを指定します。既定の `spacer`
 は、余った高さを分け合う `SpacerNodeView` です。`child` で、その高さの中に何か
 を描けます。決まった高さの空白などに差し替えることもできます。
@@ -260,7 +278,7 @@ const builders = NaturalBlockBuilders(text: spacedText);
   います。
   - ビルダ: `buildRowNode`、`buildCellNode`、`buildColumnNode`、
     `buildTableNode`、`buildTableCellNode`、`buildTextNode`、`buildRawNode`、
-    `buildSpacerNode`
+    `buildCustomNode`、`buildSpacerNode`
   - ウィジェット: `RowNodeView`、`ColumnNodeView`、`TableNodeView`、
     `TextNodeView`、`RawNodeView`、`SpacerNodeView`
 - `SpacerNodeView` は、縦の並びの高さに上限があることを `SpacerRoom` から知った

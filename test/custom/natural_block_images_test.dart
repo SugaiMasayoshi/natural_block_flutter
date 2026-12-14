@@ -81,7 +81,7 @@ void main() {
     testWidgets('an image payload becomes a WidgetSpan, not text', (
       tester,
     ) async {
-      await pumpImages(tester, ':@image(https://example.invalid/a.png):@');
+      await pumpImages(tester, '@`image(https://example.invalid/a.png)`');
 
       final richText = tester.widget<RichText>(find.byType(RichText));
       final child = (richText.text as TextSpan).children!.single as TextSpan;
@@ -122,7 +122,7 @@ void main() {
               child: SizedBox(
                 width: width,
                 child: NaturalBlockView(
-                  source: ':$steps@image(${file.path}):@',
+                  source: ':$steps@`image(${file.path})`',
                   customs: const [NaturalBlockImages.local],
                 ),
               ),
@@ -151,7 +151,7 @@ void main() {
     });
 
     testWidgets('an image carries a semantic label', (tester) async {
-      await pumpImages(tester, ':@image(https://example.invalid/a.png):@');
+      await pumpImages(tester, '@`image(https://example.invalid/a.png)`');
 
       expect(
         tester.widget<Image>(find.byType(Image)).semanticLabel,
@@ -179,7 +179,7 @@ void main() {
     testWidgets('network declines a local path rather than fetching it', (
       tester,
     ) async {
-      await pumpImages(tester, ':@image(C:/a.png):@');
+      await pumpImages(tester, '@`image(C:/a.png)`');
 
       expect(find.byType(Image), findsNothing);
       expect(renderedSpans(tester).single.text, 'image(C:/a.png)');
@@ -194,7 +194,7 @@ void main() {
       ]) {
         await tester.pumpWidget(
           // ignore: non_const_argument_for_const_parameter
-          wrap(NaturalBlockView(source: ':@$payload:@', customs: [handler])),
+          wrap(NaturalBlockView(source: '@`$payload`', customs: [handler])),
         );
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -218,7 +218,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           const NaturalBlockView(
-            source: r':@image(C:\a.png):@',
+            source: r'@`image(C:\a.png)`',
             customs: [NaturalBlockImages.local, NaturalBlockImages.network],
           ),
         ),
@@ -235,7 +235,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           const NaturalBlockView(
-            source: ':@image(https://example.invalid/a.png):@',
+            source: '@`image(https://example.invalid/a.png)`',
             customs: [NaturalBlockImages.local, NaturalBlockImages.network],
           ),
         ),
@@ -254,7 +254,7 @@ void main() {
         await tester.pumpWidget(
           wrap(
             const NaturalBlockView(
-              source: ':@image(file:///a.png?v=1):@',
+              source: '@`image(file:///a.png?v=1)`',
               customs: [NaturalBlockImages.local, NaturalBlockImages.network],
             ),
           ),
@@ -272,7 +272,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           const NaturalBlockView(
-            source: ':@image(assets/a.png):@',
+            source: '@`image(assets/a.png)`',
             customs: [NaturalBlockImages.local, NaturalBlockImages.network],
           ),
         ),

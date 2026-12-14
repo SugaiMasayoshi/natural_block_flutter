@@ -81,8 +81,9 @@ class Example extends StatelessWidget {
   the app's `ColorScheme`, in light and dark themes alike.
 - `builders` -- a `NaturalBlockBuilders` that replaces the widget for a kind
   of node.
-- `customs` -- handlers for custom runs (`:@...:@`). Empty by default, so
-  custom runs are styled but inert.
+- `customs` -- handlers for inline customs (`` @`...` ``). Empty by
+  default, so inline customs are styled but inert. A custom block is drawn
+  by the `custom` builder (see "Custom blocks" below).
 
 `customs` and `builders` must be `const`; the analyzer warns when they are
 not. Write handlers and builders as top-level functions.
@@ -133,11 +134,11 @@ backing stands taller than the Latin beside it; for such text, set `raw` to
 a monospace font that has both, such as BIZ UDGothic. To turn a border
 or box off, pass `const TableBorder()` or `const BoxDecoration()`.
 
-## Custom runs
+## Inline customs
 
-The parser only marks a run as custom; its text is the payload, and your
-handlers decide what it means. Each run is offered to the handlers in
-`customs` in order, and a handler declines by returning `null`.
+Your handlers decide what the payload of an `` @`...` `` means. Each
+custom is offered to the handlers in `customs` in order, and a handler
+declines by returning `null`.
 
 ### Tappable text
 
@@ -186,11 +187,11 @@ RunRendering? mentions(CustomRun run) {
 
 ### Images
 
-An image is written as a custom run with the payload `image(<url>)`:
+An image is written as an inline custom with the payload `image(<url>)`:
 
 ```dart
 NaturalBlockView(
-  source: ':@image(https://example.com/a.png):@',
+  source: '@`image(https://example.com/a.png)`',
   customs: const [NaturalBlockImages.network],
 );
 ```
@@ -241,13 +242,32 @@ it as text.
 
 For a payload of your own that takes an argument, follow `image(...)`:
 `payloadArgument(run.text, 'note')` gives what is inside `note(...)`, or null
-when the run is not one. It works in a handler and on text picked out of the
-tree alike.
+when the payload is not one. It works in a handler and on text picked out of
+the tree alike. Separate several values with commas and split them with
+`splitArguments`.
+
+## Custom blocks
+
+A custom block (`CustomNode`), written with `` @``` `` at the start of a
+line, is drawn by the `custom` builder. What follows the fence on its line
+is its `payload`, and the lines after it its `text`. The default,
+`buildCustomNode`, draws the `text` as a raw block, and nothing when it is
+empty, so what was written still reads in an app that does not know it.
+
+```dart
+Widget notes(CustomNode node, NaturalBlockScope scope) =>
+    switch (payloadParts(node.payload)) {
+      (name: 'note', argument: _) => const SizedBox.shrink(),
+      _ => buildCustomNode(node, scope),
+    };
+
+const builders = NaturalBlockBuilders(custom: notes);
+```
 
 ## Builders
 
 `NaturalBlockBuilders` has one builder per kind of node: `row`, `cell`,
-`column`, `table`, `tableCell`, `text`, `raw` and `spacer`. Each defaults to the one
+`column`, `table`, `tableCell`, `text`, `raw`, `custom` and `spacer`. Each defaults to the one
 that draws that kind as usual, so you name only what you change. The
 default `spacer` is a `SpacerNodeView`, sharing out the height left over,
 with its `child` drawn in that height; another widget, such as a gap of a
@@ -266,7 +286,7 @@ const builders = NaturalBlockBuilders(text: spacedText);
   reuse.
   - Builders: `buildRowNode`, `buildCellNode`, `buildColumnNode`,
     `buildTableNode`, `buildTableCellNode`, `buildTextNode`, `buildRawNode`,
-    `buildSpacerNode`
+    `buildCustomNode`, `buildSpacerNode`
   - Widgets: `RowNodeView`, `ColumnNodeView`, `TableNodeView`,
     `TextNodeView`, `RawNodeView`, `SpacerNodeView`
 - A `SpacerNodeView` takes height only when a `SpacerRoom` above it says

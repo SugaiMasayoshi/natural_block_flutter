@@ -28,8 +28,8 @@ const samples = [
   ),
   Sample('行頭の寄せは次の寄せまで続く', '=中央の見出し\n中央の2行目\n\n<寄せを戻した本文'),
   Sample(
-    'タップできるテキスト(:@...:@で囲む、下のサンプルではタップするとSnackBarを表示)',
-    ':@https://example.com/docs:@ を参照\n:@#はじめに:@ にジャンプ',
+    'タップできるテキスト(@`...`で囲む、下のサンプルではタップするとSnackBarを表示)',
+    '@`https://example.com/docs` を参照\n@`#はじめに` にジャンプ',
   ),
   Sample(
     '表(~で開始、列幅が中身に合う)\nすぐ上の「行の並び」と見比べてほしい',
@@ -63,20 +63,20 @@ const samples = [
     '画像(構文の追加なし、image(url)というカスタムの慣習)\n'
         'このアプリは NaturalBlockImages.network を customs に入れているので描画される。'
         '渡さなければ読めるテキストのままで通信も起きない',
-    ':@image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl.jpg):@',
+    '@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl.jpg)`',
   ),
   Sample(
     '画像にも :++ と寄せが効く(左が標準、右が3段階拡大)',
-    '=^:@image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg):@'
-        '^:+++:@image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg):@^',
+    '=^@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg)`'
+        '^:+++@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg)`^',
   ),
   Sample(
     'クイズ(構文の追加なし、correct(...) と wrong(...) というカスタムの慣習)\n'
         '→ の後ろが押したときのメッセージ。押すと当たりは緑、はずれは赤に変わる。選択肢は1行ずつ書く',
     '日本の首都は？\n'
-        ':@wrong(大阪→残念、大阪は西日本の中心です):@\n'
-        ':@correct(東京→正解！):@\n'
-        ':@wrong(京都→昔の都です):@',
+        '@`wrong(大阪→残念、大阪は西日本の中心です)`\n'
+        '@`correct(東京→正解！)`\n'
+        '@`wrong(京都→昔の都です)`',
   ),
   Sample(
     r'エスケープ(\: と、行頭の \< \^、\\ でバックスラッシュそのもの)',

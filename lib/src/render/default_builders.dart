@@ -38,6 +38,16 @@ Widget buildTableNode(TableNode node, NaturalBlockScope scope) =>
 Widget buildRawNode(RawNode node, NaturalBlockScope scope) =>
     RawNodeView(node: node, theme: scope.theme);
 
+/// A custom block no app took: its text, drawn as a raw block, so what was
+/// written still shows; nothing for an empty one.
+Widget buildCustomNode(CustomNode node, NaturalBlockScope scope) =>
+    node.text.isEmpty
+    ? const SizedBox.shrink()
+    : RawNodeView(
+        node: RawNode(text: node.text, decoration: node.decoration),
+        theme: scope.theme,
+      );
+
 Widget buildSpacerNode(SpacerNode node, NaturalBlockScope scope) =>
     SpacerNodeView(flex: node.flex);
 

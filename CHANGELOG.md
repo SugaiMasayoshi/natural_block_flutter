@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Breaking: built on natural_block's customs as raw regions with `@` before
+  the fence. An inline custom, `` @`...` ``, still goes to the `customs`
+  handlers. A custom block, `` @``` `` at the start of a line, goes to the
+  new `custom` builder, whose default, `buildCustomNode`, draws its text as
+  a raw block, and nothing when it is empty. A `switch` over the builders'
+  kinds has to say what a custom block is.
 - Breaking: built on natural_block's `CustomSpanNode`. A custom run is that
   node, which is what goes to the `customs` handlers, and
   `NaturalBlockTheme.styleFor` takes `kind`, the look of the kind of run,

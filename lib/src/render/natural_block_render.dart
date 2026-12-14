@@ -15,8 +15,8 @@ List<Widget> buildLayouts(List<LayoutNode> nodes, NaturalBlockScope scope) =>
       };
     });
 
-/// A widget for each of [nodes]: the lines, raw blocks and tables a block or
-/// a table cell holds.
+/// A widget for each of [nodes]: the lines, raw blocks, custom blocks and
+/// tables a block or a table cell holds.
 List<Widget> buildContents(List<ContentNode> nodes, NaturalBlockScope scope) =>
     List.generate(nodes.length, (i) {
       final node = nodes[i];
@@ -24,5 +24,6 @@ List<Widget> buildContents(List<ContentNode> nodes, NaturalBlockScope scope) =>
         TableNode() => scope.builders.table(node, scope),
         TextNode() => scope.builders.text(node, scope),
         RawNode() => scope.builders.raw(node, scope),
+        CustomNode() => scope.builders.custom(node, scope),
       };
     });

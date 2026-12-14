@@ -129,7 +129,7 @@ void main() {
   });
 
   testWidgets('decorations and themes', (tester) async {
-    const marks = ':!neg:! :%pos:% :*em:* :@custom:@ plain';
+    const marks = ':!neg:! :%pos:% :*em:* @`custom` plain';
     await _scene(tester, 'decorations', [
       (marks, null),
       (marks, const NaturalBlockTheme()),
@@ -149,7 +149,7 @@ void main() {
             '^<:!left:!^=centre `raw`^>:%right:%^\n'
             '~\n'
             '=:*Item::^>:*Price::^\n'
-            ':@apple:@^>200^\n'
+            '@`apple`^>200^\n'
             '`banana`^>1^\n'
             '~\n'
             '^a cell beside a table^~\nx^y^\nz^w^\n~\n^\n'

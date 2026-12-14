@@ -12,6 +12,7 @@ Widget _tableCell(TableCellNode node, NaturalBlockScope scope) =>
     const SizedBox();
 Widget _text(TextNode node, NaturalBlockScope scope) => const SizedBox();
 Widget _raw(RawNode node, NaturalBlockScope scope) => const SizedBox();
+Widget _custom(CustomNode node, NaturalBlockScope scope) => const SizedBox();
 Widget _spacer(SpacerNode node, NaturalBlockScope scope) => const SizedBox();
 
 void main() {
@@ -24,6 +25,7 @@ void main() {
       'tableCell': NaturalBlockBuilders(tableCell: _tableCell),
       'text': NaturalBlockBuilders(text: _text),
       'raw': NaturalBlockBuilders(raw: _raw),
+      'custom': NaturalBlockBuilders(custom: _custom),
       'spacer': NaturalBlockBuilders(spacer: _spacer),
     };
 
@@ -63,7 +65,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: NaturalBlockView(
-            source: '^x^:@a:@^\n~\n:@b:@^c\n~',
+            source: '^x^@`a`^\n~\n@`b`^c\n~',
             // ignore: non_const_argument_for_const_parameter
             customs: [(run) => tappableText(run, onTap: (_) {})],
           ),
@@ -111,6 +113,39 @@ void main() {
 
       expect(find.byType(Placeholder), findsNWidgets(2));
       expect(find.byType(TextNodeView), findsNothing);
+    });
+
+    testWidgets('a custom block goes to custom, in a table cell too', (
+      tester,
+    ) async {
+      final payloads = <String>[];
+      await pump(
+        tester,
+        '@```note(slow)\nx\n```\n~\n@```page\n```^b\n~',
+        NaturalBlockBuilders(
+          custom: (node, scope) {
+            payloads.add(node.payload);
+            return const SizedBox.square(dimension: 10);
+          },
+        ),
+      );
+
+      expect(payloads, ['note(slow)', 'page']);
+      expect(find.byType(RawNodeView), findsNothing);
+    });
+
+    testWidgets('a custom block no app took shows its text as raw', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        '@```note(slow)\nsay this\n```\n@```page\n```',
+        NaturalBlockBuilders.defaults,
+      );
+
+      expect(find.byType(RawNodeView), findsOneWidget);
+      expect(find.text('say this', findRichText: true), findsOneWidget);
+      expect(find.textContaining('note', findRichText: true), findsNothing);
     });
   });
 }

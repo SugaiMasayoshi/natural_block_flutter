@@ -58,6 +58,10 @@ class NaturalBlockBuilders {
 
   final NodeBuilder<RawNode> raw;
 
+  /// A custom block. What it means is the app's: switch on its payload and
+  /// fall back to [buildCustomNode], which draws its text as a raw block.
+  final NodeBuilder<CustomNode> custom;
+
   /// The default takes the spacer's share of the height left over; another
   /// widget, such as a gap of a fixed height, takes its own.
   final NodeBuilder<SpacerNode> spacer;
@@ -70,6 +74,7 @@ class NaturalBlockBuilders {
     this.tableCell = buildTableCellNode,
     this.text = buildTextNode,
     this.raw = buildRawNode,
+    this.custom = buildCustomNode,
     this.spacer = buildSpacerNode,
   });
 
@@ -83,6 +88,7 @@ class NaturalBlockBuilders {
     tableCell,
     text,
     raw,
+    custom,
     spacer,
   ];
 

@@ -21,7 +21,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           NaturalBlockView(
-            source: ':@tap me:@ plain',
+            source: '@`tap me` plain',
             // ignore: non_const_argument_for_const_parameter
             customs: [
               (run) => tappableText(run, onTap: (_) => tapped.add(run.text)),
@@ -50,7 +50,7 @@ void main() {
         home: DefaultTextStyle.merge(
           maxLines: lines,
           // ignore: non_const_argument_for_const_parameter
-          child: NaturalBlockView(source: ':@x:@', customs: customs),
+          child: NaturalBlockView(source: '@`x`', customs: customs),
         ),
       );
 
@@ -67,7 +67,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           NaturalBlockView(
-            source: ':@x:@',
+            source: '@`x`',
             // ignore: non_const_argument_for_const_parameter
             customs: [
               (run) {
@@ -85,7 +85,7 @@ void main() {
     testWidgets('with no handler a custom run is neither tappable nor '
         'announced', (tester) async {
       await tester.pumpWidget(
-        wrap(const NaturalBlockView(source: ':@tap me:@')),
+        wrap(const NaturalBlockView(source: '@`tap me`')),
       );
 
       final span = renderedSpans(tester).single;
@@ -113,7 +113,7 @@ void main() {
         wrap(
           NaturalBlockView(
             source:
-                ':@user(alice):@ and :@image(https://example.invalid/a.png):@',
+                '@`user(alice)` and @`image(https://example.invalid/a.png)`',
             // ignore: non_const_argument_for_const_parameter
             customs: [mentions, NaturalBlockImages.network],
           ),
@@ -139,7 +139,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           // ignore: non_const_argument_for_const_parameter
-          home: NaturalBlockView(source: ':@x:@', customs: [first, second]),
+          home: NaturalBlockView(source: '@`x`', customs: [first, second]),
         ),
       );
 
@@ -162,13 +162,13 @@ void main() {
         home: NaturalBlockView(source: source, customs: customs),
       );
 
-      await tester.pumpWidget(view('one :@x:@'));
+      await tester.pumpWidget(view('one @`x`'));
       expect(released, 0);
 
-      await tester.pumpWidget(view('one :@x:@'));
+      await tester.pumpWidget(view('one @`x`'));
       expect(released, 0, reason: 'nothing it was built from changed');
 
-      await tester.pumpWidget(view('two :@x:@'));
+      await tester.pumpWidget(view('two @`x`'));
       expect(released, 1, reason: 'the line was rebuilt, so the span went');
 
       await tester.pumpWidget(const SizedBox.shrink());
