@@ -1,15 +1,8 @@
 import 'dart:math' show pow;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
-
-// Green, toned for each brightness the way a scheme tones its error.
-final _positiveLight = ColorScheme.fromSeed(seedColor: Colors.green).primary;
-final _positiveDark = ColorScheme.fromSeed(
-  seedColor: Colors.green,
-  brightness: Brightness.dark,
-).primary;
 
 final _fontHeights = <TextStyle, double>{};
 
@@ -33,21 +26,20 @@ double _fontHeightOf(TextStyle style) {
   });
 }
 
-/// How natural_block is drawn. The colours it leaves open come from a
-/// `ColorScheme` through [resolve], which `NaturalBlockView` does with the
-/// ambient one.
+/// How natural_block is drawn. `NaturalBlockView` fills the colours it leaves
+/// open from the text colour, or `resolve` in `material.dart` from a
+/// `ColorScheme`.
 class NaturalBlockTheme {
   final TextStyle base;
 
-  /// Drawn over the scheme's error colour.
+  /// Drawn over the colour [fillColors] gives.
   final TextStyle negative;
 
-  /// Drawn over a green toned for the scheme's brightness.
+  /// Drawn over the colour [fillColors] gives.
   final TextStyle positive;
 
   final TextStyle emphasis;
 
-  /// Drawn over the scheme's primary colour, underlined.
   final TextStyle custom;
 
   /// How many times the size around it a run `sizeOffset` steps of `:+` or
@@ -58,13 +50,13 @@ class NaturalBlockTheme {
   final EdgeInsets tableCellPadding;
 
   /// The rules around and between a table's cells; `const TableBorder()` for
-  /// none. Null takes the scheme's outline.
+  /// none. Null is filled by [fillColors].
   final TableBorder? tableBorder;
 
   /// Whether a table bands its rows instead of ruling between them.
   final bool striped;
 
-  /// The band on every other row. Null takes the scheme's when [striped].
+  /// The band on every other row. Null is filled by [fillColors] when [striped].
   final Color? tableStripe;
 
   /// By default the first of `monospace`, Menlo, Consolas and Courier New
@@ -75,7 +67,7 @@ class NaturalBlockTheme {
   final EdgeInsets rawPadding;
 
   /// The box around a raw block, whose colour also backs a raw run inside a
-  /// line; `const BoxDecoration()` for none. Null takes the scheme's.
+  /// line; `const BoxDecoration()` for none. Null is filled by [fillColors].
   final BoxDecoration? rawDecoration;
 
   final bool rawScrollsHorizontally;
@@ -85,7 +77,7 @@ class NaturalBlockTheme {
     this.negative = const TextStyle(),
     this.positive = const TextStyle(),
     this.emphasis = const TextStyle(fontWeight: FontWeight.bold),
-    this.custom = const TextStyle(),
+    this.custom = const TextStyle(decoration: TextDecoration.underline),
     this.fontScaleFor = _twentyPercentPerStep,
     this.tableCellPadding = const EdgeInsets.symmetric(
       horizontal: 8,
@@ -103,37 +95,35 @@ class NaturalBlockTheme {
     this.rawScrollsHorizontally = false,
   });
 
-  /// This theme with the colours it leaves open taken from [scheme]. A colour
-  /// it sets stays, so resolving twice changes nothing.
-  NaturalBlockTheme resolve(ColorScheme scheme) {
-    final rule = BorderSide(color: scheme.outlineVariant);
-    final green = scheme.brightness == Brightness.light
-        ? _positiveLight
-        : _positiveDark;
+  /// This theme with the colours it leaves open in these. What it sets
+  /// stays, so filling twice changes nothing.
+  NaturalBlockTheme fillColors({
+    required Color negative,
+    required Color positive,
+    required Color rule,
+    required Color stripe,
+    required Color rawBackground,
+  }) {
+    final side = BorderSide(color: rule);
     return copyWith(
-      negative: TextStyle(color: scheme.error).merge(negative),
-      positive: TextStyle(color: green).merge(positive),
-      custom: TextStyle(
-        color: scheme.primary,
-        decoration: TextDecoration.underline,
-      ).merge(custom),
+      negative: TextStyle(color: negative).merge(this.negative),
+      positive: TextStyle(color: positive).merge(this.positive),
       tableBorder:
           tableBorder ??
           (striped
               ? TableBorder(
-                  top: rule,
-                  right: rule,
-                  bottom: rule,
-                  left: rule,
-                  verticalInside: rule,
+                  top: side,
+                  right: side,
+                  bottom: side,
+                  left: side,
+                  verticalInside: side,
                 )
-              : TableBorder.symmetric(inside: rule, outside: rule)),
-      tableStripe:
-          tableStripe ?? (striped ? scheme.surfaceContainerHigh : null),
+              : TableBorder.symmetric(inside: side, outside: side)),
+      tableStripe: tableStripe ?? (striped ? stripe : null),
       rawDecoration:
           rawDecoration ??
           BoxDecoration(
-            color: scheme.surfaceContainerHigh,
+            color: rawBackground,
             borderRadius: const BorderRadius.all(Radius.circular(4)),
           ),
     );

@@ -1,5 +1,16 @@
 ## Unreleased
 
+- Breaking: the core no longer depends on Material.
+  `NaturalBlockTheme.resolve(scheme)` moved to
+  `package:natural_block_flutter/material.dart`, and `NaturalBlockView` no
+  longer resolves from the ambient `ColorScheme`: the colors a theme leaves
+  open are taken from the text color, a red and a green as light as suits it
+  for the tones and a faint shade of it for the rules, the stripe and the
+  code background. Call `resolve(Theme.of(context).colorScheme)` for the
+  colors as before. `fillColors(negative:, positive:, rule:, stripe:,
+  rawBackground:)` sets them without Material, and `custom` is underlined by
+  default.
+
 - Raw text, in a line or a block, draws with `styleFor` and `kind: raw`, as
   a custom does with `custom`, so the line height a `height` in `base` sets
   is worked out from the raw font.

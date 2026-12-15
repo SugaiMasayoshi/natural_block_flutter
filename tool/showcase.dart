@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 const _source = '''
@@ -75,7 +76,12 @@ void main() {
             body: Padding(
               padding: const EdgeInsets.all(24),
               child: SingleChildScrollView(
-                child: NaturalBlockView(source: _source),
+                child: NaturalBlockView(
+                  source: _source,
+                  theme: const NaturalBlockTheme().resolve(
+                    Theme.of(context).colorScheme,
+                  ),
+                ),
               ),
             ),
           ),

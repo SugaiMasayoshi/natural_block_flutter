@@ -61,6 +61,7 @@ flutter pub add natural_block_flutter
 
 ```dart
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 class Example extends StatelessWidget {
@@ -68,8 +69,9 @@ class Example extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const NaturalBlockView(
+    return NaturalBlockView(
       source: '=:++*見出し\n:!在庫切れ:! です\n^<品名^>価格^',
+      theme: const NaturalBlockTheme().resolve(Theme.of(context).colorScheme),
     );
   }
 }
@@ -78,8 +80,7 @@ class Example extends StatelessWidget {
 `NaturalBlockView` が受け取るもの：
 
 - `source`：描くマークアップ。
-- `theme`：`NaturalBlockTheme`。テーマが決めていない色は、明るいテーマでも暗い
-  テーマでも、アプリの `ColorScheme` から決めます。
+- `theme`：`NaturalBlockTheme`。下の「テーマ」を参照。
 - `builders`：ノードの種類ごとに、描くウィジェットを差し替える
   `NaturalBlockBuilders`。
 - `customs`：文中のカスタム（`` @`...` ``）のハンドラ。既定は空なので、文中の
@@ -108,13 +109,19 @@ NaturalBlockView(
 );
 ```
 
-テーマは、変えたいものだけを書きます。決めていない色は、ビューがアプリの
-`ColorScheme` から決めるので、ダークモードにも合います。`striped: true` にすると、
-表の行を罫線ではなく縞で分けます。
+テーマは、変えたいものだけを書きます。`striped: true` にすると、表の行を罫線では
+なく縞で分けます。
 
-トーンとカスタムのスタイルは、配色から決めた色の上に重ねるので、色を書かな
-ければ配色の色のままです。アプリとは別の配色で描くときは、`resolve(scheme)` で
-その配色から色を決めておきます。
+テーマが決めていない色は、ビューが文字色から決めるので、ダークモードにも合います。
+`:!` は赤、`:%` は緑で、文字色に合わせた明るさにします。罫線、縞、コードの背景は
+文字色を薄くして描きます。`fillColors(negative:, positive:, rule:, stripe:,
+rawBackground:)` で色を決めておくこともできます。カスタムは下線で示します。
+
+Material のアプリでは、`package:natural_block_flutter/material.dart` の
+`resolve(scheme)` で `ColorScheme` から色を決めます。`:!` はエラーの色、`:%` は
+明るさに合わせた緑、カスタムは主の色になり、罫線、縞、コードの背景も配色の色に
+なります。トーンとカスタムのスタイルは、その色の上に重ねるので、色を書かなければ
+配色の色のままです。
 
 | フィールド | 決めるもの |
 |---|---|

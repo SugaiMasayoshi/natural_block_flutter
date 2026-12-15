@@ -7,6 +7,35 @@ import 'package:natural_block_flutter/natural_block_flutter.dart';
 import '../rendered_spans.dart';
 
 void main() {
+  for (final text in const [Color(0xFF000000), Color(0xFFFFFFFF)]) {
+    testWidgets('with no theme, the tones are coloured apart from $text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: DefaultTextStyle(
+            style: TextStyle(color: text),
+            child: const NaturalBlockView(source: ':!a:! :%b:%'),
+          ),
+        ),
+      );
+
+      final colors = renderedSpans(tester)
+          .where((span) => span.text != ' ')
+          .map((span) => span.style!.color)
+          .toList();
+      expect(colors, hasLength(2));
+      expect(colors.toSet(), hasLength(2));
+      expect(colors, isNot(contains(text)));
+      expect(
+        colors.first!.computeLuminance(),
+        closeTo(colors.last!.computeLuminance(), 0.01),
+        reason: 'one tone stands out no less than the other',
+      );
+    });
+  }
+
   group('Selectable text', () {
     testWidgets('a drag selects across cells, rows, a box and a raw block', (
       tester,

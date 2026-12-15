@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 import 'custom_runs.dart';
@@ -21,7 +22,8 @@ class NaturalBlockDemoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = NaturalBlockTheme(striped: striped);
+    final theme = NaturalBlockTheme(striped: striped)
+        .resolve(Theme.of(context).colorScheme);
 
     return Scaffold(
       appBar: AppBar(

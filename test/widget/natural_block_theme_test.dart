@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 void main() {
@@ -134,6 +135,48 @@ void main() {
         reason: 'the band has to actually be visible in $brightness',
       );
     }
+  });
+
+  group('fillColors', () {
+    const negative = Color(0xFF444444);
+    const positive = Color(0xFF555555);
+    const rule = Color(0xFF111111);
+    const stripe = Color(0xFF222222);
+    const rawBackground = Color(0xFF333333);
+
+    NaturalBlockTheme fill(NaturalBlockTheme theme) => theme.fillColors(
+      negative: negative,
+      positive: positive,
+      rule: rule,
+      stripe: stripe,
+      rawBackground: rawBackground,
+    );
+
+    test('fills the colours a theme leaves open', () {
+      final theme = fill(const NaturalBlockTheme());
+
+      expect(theme.negative.color, negative);
+      expect(theme.positive.color, positive);
+      expect(theme.tableBorder?.top.color, rule);
+      expect(theme.tableStripe, isNull);
+      expect(theme.rawDecoration?.color, rawBackground);
+      expect(fill(const NaturalBlockTheme(striped: true)).tableStripe, stripe);
+    });
+
+    test('keeps what a theme sets', () {
+      final theme = fill(
+        const NaturalBlockTheme(
+          negative: TextStyle(color: Colors.pink, letterSpacing: 2),
+          tableBorder: TableBorder(),
+          rawDecoration: BoxDecoration(),
+        ),
+      );
+
+      expect(theme.negative.color, Colors.pink);
+      expect(theme.negative.letterSpacing, 2);
+      expect(theme.tableBorder, const TableBorder());
+      expect(theme.rawDecoration, const BoxDecoration());
+    });
   });
 
   group('resolve', () {

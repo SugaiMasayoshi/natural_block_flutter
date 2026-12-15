@@ -4,6 +4,7 @@
 
 ```dart
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 void main() => runApp(const MaterialApp(home: Scaffold(body: Notes())));
@@ -23,7 +24,7 @@ class Notes extends StatelessWidget {
   const Notes({super.key});
 
   @override
-  Widget build(BuildContext context) => const SelectionArea(
+  Widget build(BuildContext context) => SelectionArea(
     child: NaturalBlockView(
       source:
           '=:++*Release notes\n'
@@ -31,7 +32,8 @@ class Notes extends StatelessWidget {
           'Details: @`https://example.com`\n'
           '^<Item^>Price^\n'
           '^Apple^>100^',
-      customs: [links, NaturalBlockImages.network],
+      customs: const [links, NaturalBlockImages.network],
+      theme: const NaturalBlockTheme().resolve(Theme.of(context).colorScheme),
     ),
   );
 }

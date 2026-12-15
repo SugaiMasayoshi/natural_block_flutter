@@ -60,6 +60,7 @@ flutter pub add natural_block_flutter
 
 ```dart
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 class Example extends StatelessWidget {
@@ -67,8 +68,9 @@ class Example extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const NaturalBlockView(
+    return NaturalBlockView(
       source: '=:++*Heading\n:!Out of stock:! today\n^<Item^>Price^',
+      theme: const NaturalBlockTheme().resolve(Theme.of(context).colorScheme),
     );
   }
 }
@@ -77,8 +79,7 @@ class Example extends StatelessWidget {
 `NaturalBlockView` takes:
 
 - `source` -- the markup to render.
-- `theme` -- a `NaturalBlockTheme`. The colors it leaves open come from
-  the app's `ColorScheme`, in light and dark themes alike.
+- `theme` -- a `NaturalBlockTheme`; see "Theme" below.
 - `builders` -- a `NaturalBlockBuilders` that replaces the widget for a kind
   of node.
 - `customs` -- handlers for inline customs (`` @`...` ``). Empty by
@@ -107,13 +108,21 @@ NaturalBlockView(
 );
 ```
 
-Write only what you want to change. The view takes the colors a theme
-leaves open from the app's `ColorScheme`, so dark mode follows. `striped:
-true` bands table rows instead of ruling them.
+Write only what you want to change. `striped: true` bands table rows
+instead of ruling them.
 
-The tone and custom styles are laid over the colors the scheme gives, so
-one that names no color keeps the scheme's. To draw with a scheme other
-than the app's, take the colors from it first with `resolve(scheme)`.
+The view takes the colors a theme leaves open from the text color, so dark
+mode follows: red for `:!` and green for `:%`, as light as suits the text,
+and a faint shade of the text color for the rules, the stripe and the code
+background. Set them first with `fillColors(negative:, positive:, rule:,
+stripe:, rawBackground:)` to choose them. A custom is underlined.
+
+In a Material app, `resolve(scheme)` from
+`package:natural_block_flutter/material.dart` takes the colors from a
+`ColorScheme`: the error color for `:!`, a green toned for the brightness
+for `:%`, the primary color for a custom, and the scheme's colors for the
+rules, the stripe and the code background. The tone and custom styles are
+laid over these, so one that names no color keeps the scheme's.
 
 | Field | Controls |
 |---|---|

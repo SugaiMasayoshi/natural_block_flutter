@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 // Drawn in the test font, whose glyphs are plain boxes, so the pixels hardly
@@ -13,7 +14,7 @@ import 'package:natural_block_flutter/natural_block_flutter.dart';
 final _scheme = ColorScheme.fromSeed(seedColor: Colors.deepPurple);
 
 /// One sample: a source, and the theme to draw it with when not the
-/// ambient one.
+/// default one.
 typedef _Sample = (String source, NaturalBlockTheme? theme);
 
 Future<void> _scene(
@@ -48,7 +49,12 @@ Future<void> _scene(
                         decoration: BoxDecoration(
                           border: Border.all(color: Colors.black26),
                         ),
-                        child: NaturalBlockView(source: source, theme: theme),
+                        child: NaturalBlockView(
+                          source: source,
+                          theme: (theme ?? const NaturalBlockTheme()).resolve(
+                            _scheme,
+                          ),
+                        ),
                       ),
                   ],
                 ),

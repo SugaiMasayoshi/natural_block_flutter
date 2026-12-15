@@ -1,6 +1,5 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:meta/meta.dart';
 import 'package:natural_block/natural_block.dart';
 
@@ -128,9 +127,17 @@ class _NaturalBlockViewState extends State<NaturalBlockView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = (widget.theme ?? const NaturalBlockTheme()).resolve(
-      Theme.of(context).colorScheme,
-    );
+    final given = widget.theme ?? const NaturalBlockTheme();
+    final text = DefaultTextStyle.of(context).style.merge(given.base).color;
+    final theme = text == null
+        ? given
+        : given.fillColors(
+            negative: _toned(text, hue: 0),
+            positive: _toned(text, hue: 130),
+            rule: text.withValues(alpha: 0.2),
+            stripe: text.withValues(alpha: 0.06),
+            rawBackground: text.withValues(alpha: 0.08),
+          );
 
     final scope = NaturalBlockScope(
       theme: theme,
@@ -165,4 +172,22 @@ class _LineBreakSelection extends StaticSelectionContainerDelegate {
     if (texts.isEmpty) return null;
     return SelectedContent(plainText: texts.join('\n'));
   }
+}
+
+/// A colour of [hue] as bright as suits text drawn in [text], the same for
+/// every hue.
+Color _toned(Color text, {required double hue}) {
+  final target = text.computeLuminance() < 0.5 ? 0.12 : 0.45;
+  var dark = 0.0;
+  var light = 1.0;
+  for (var i = 0; i < 20; i++) {
+    final middle = (dark + light) / 2;
+    final color = HSLColor.fromAHSL(1, hue, 0.55, middle).toColor();
+    if (color.computeLuminance() < target) {
+      dark = middle;
+    } else {
+      light = middle;
+    }
+  }
+  return HSLColor.fromAHSL(1, hue, 0.55, dark).toColor();
 }
