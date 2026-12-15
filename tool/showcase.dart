@@ -24,10 +24,10 @@ Ordinary prose passes through. C++, 100%, Really?! and you@example.com are untou
 
 Alignment starts a line with `<` `=` `>`; a row starts a line with `^` and closes with `^`.
 
-`
+```
 final x = a == b ? 1 : 2;
 cat file.txt | grep foo | wc -l
-`
+```
 
 A table is wrapped in `~`. Columns fit their content.
 
