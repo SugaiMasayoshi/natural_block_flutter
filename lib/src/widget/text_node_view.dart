@@ -114,15 +114,10 @@ typedef _SpanInputs = ({
         theme.styleFor(run.decoration, baseSize: baseSize, kind: kind);
     switch (run) {
       case RawSpanNode():
-        final style = styleOf();
         return TextSpan(
           text: run.text,
-          style: style
-              .merge(theme.raw)
-              .copyWith(
-                fontSize: style.fontSize,
-                backgroundColor: theme.rawDecoration?.color,
-              ),
+          style: styleOf(kind: theme.raw)
+              .copyWith(backgroundColor: theme.rawDecoration?.color),
         );
 
       case TextSpanNode():

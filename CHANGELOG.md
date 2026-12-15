@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Raw text, in a line or a block, draws with `styleFor` and `kind: raw`, as
+  a custom does with `custom`, so the line height a `height` in `base` sets
+  is worked out from the raw font.
+
 - Breaking: an image is sized by `width:` and `height:` in its payload,
   `image(a.png, width: 800)`, in logical pixels or `fill`, where the `:+` /
   `:-` steps around it scaled it. With one, the other keeps the image's

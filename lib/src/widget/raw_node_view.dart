@@ -15,15 +15,10 @@ class RawNodeView extends StatelessWidget {
     final style = theme.styleFor(
       node.decoration,
       baseSize: theme.raw.fontSize ?? rootStyle.fontSize ?? kDefaultFontSize,
+      kind: theme.raw,
     );
     final content = Text.rich(
-      TextSpan(
-        text: node.text,
-        style: rootStyle
-            .merge(style)
-            .merge(theme.raw)
-            .copyWith(fontSize: style.fontSize),
-      ),
+      TextSpan(text: node.text, style: rootStyle.merge(style)),
       // Not the block's alignment: centring each line would undo indentation.
       textAlign: TextAlign.start,
     );
