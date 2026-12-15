@@ -29,7 +29,7 @@ void main() {
     ),
   );
 
-  test('sourceOf reads image(...) and declines anything else', () {
+  test('sourceOf reads image(...) and declines what it cannot read', () {
     const expected = <String, String?>{
       'image(https://example.invalid/a.png)': 'https://example.invalid/a.png',
       'image(https://example.invalid/x.png?id=you&v=2)':
@@ -37,9 +37,19 @@ void main() {
       'image(https://example.invalid/a_(1).png)':
           'https://example.invalid/a_(1).png',
       'img(https://example.invalid/a.png)': null,
-      'image( https://example.invalid/a.png )': null,
+      'image( https://example.invalid/a.png )': 'https://example.invalid/a.png',
+      'image(https://example.invalid/a.png, width: 800, height: fill)':
+          'https://example.invalid/a.png',
+      'image("https://example.invalid/a,b.png")':
+          'https://example.invalid/a,b.png',
       'image(https://example.invalid/a.png) ': null,
       'image()': null,
+      'image(a.png, b.png)': null,
+      'image(a.png, widht: 800)': null,
+      'image(a.png, width: big)': null,
+      'image(a.png, width: 0)': null,
+      'image(a.png, width:800)': null,
+      'image(a.png, width: 1, width: 2)': null,
     };
 
     for (final MapEntry(key: text, value: source) in expected.entries) {
@@ -100,9 +110,8 @@ void main() {
       );
     });
 
-    testWidgets('a step scales the image from the size its space leaves it', (
-      tester,
-    ) async {
+    testWidgets('width and height size an image, keeping its shape, within '
+        'its space', (tester) async {
       final folder = Directory.systemTemp.createTempSync('natural_block_');
       final file = File('${folder.path}/200x100.png');
       await tester.runAsync(() async {
@@ -114,7 +123,7 @@ void main() {
       });
       addTearDown(() => folder.deleteSync(recursive: true));
 
-      Future<Size> drawnAt(String steps, {required double width}) async {
+      Future<Size> drawnAt(String written, {required double width}) async {
         await tester.pumpWidget(
           wrap(
             Align(
@@ -122,7 +131,7 @@ void main() {
               child: SizedBox(
                 width: width,
                 child: NaturalBlockView(
-                  source: ':$steps@`image(${file.path})`',
+                  source: written.replaceAll('<file>', file.path),
                   customs: const [NaturalBlockImages.local],
                 ),
               ),
@@ -139,15 +148,37 @@ void main() {
         return tester.getSize(find.byType(Image));
       }
 
-      expect(await drawnAt('', width: 1000), const Size(200, 100));
-      expect(await drawnAt('+', width: 1000), const Size(240, 120));
-      expect(await drawnAt('', width: 100), const Size(100, 50));
+      String image(String arguments) => '@`image(<file>$arguments)`';
+
+      expect(await drawnAt(image(''), width: 1000), const Size(200, 100));
+      expect(await drawnAt(image(''), width: 100), const Size(100, 50));
       expect(
-        await drawnAt('-', width: 100),
-        const Size(100 / 1.2, 50 / 1.2),
-        reason: 'the step shows on an image its space already shrank',
+        await drawnAt(image(', width: 400'), width: 1000),
+        const Size(400, 200),
       );
-      expect(await drawnAt('++++', width: 100), const Size(100, 50));
+      expect(
+        await drawnAt(image(', height: 50'), width: 1000),
+        const Size(100, 50),
+      );
+      expect(
+        await drawnAt(image(', width: 400, height: 50'), width: 1000),
+        const Size(100, 50),
+        reason: 'both fit the image inside them',
+      );
+      expect(
+        await drawnAt(image(', width: fill'), width: 300),
+        const Size(300, 150),
+      );
+      expect(
+        await drawnAt(image(', width: 400'), width: 100),
+        const Size(100, 50),
+        reason: 'never past its space',
+      );
+      expect(
+        await drawnAt(':--${image('')}', width: 1000),
+        const Size(200, 100),
+        reason: 'the decoration around it does not size it',
+      );
     });
 
     testWidgets('an image carries a semantic label', (tester) async {

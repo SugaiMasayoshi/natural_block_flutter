@@ -1,19 +1,15 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:natural_block/natural_block.dart';
 
 import 'local_file_image_stub.dart'
     if (dart.library.io) 'local_file_image_io.dart';
 import 'run_handler.dart';
+import 'shaped_size.dart';
 
 enum ImageSourceKind { network, file, relative }
 
-/// The reference rendering for the `image(<source>)` payload: `network` and
-/// `local` are handlers, and an app includes the ones it means. An image that
-/// cannot be drawn falls back to its payload as text.
-///
-/// `networkImage` and `localImage` give the image as a widget, for an app
-/// that wraps it, to bound its size for one, before drawing it with
-/// `widgetRun`.
+/// Draws `image(<source>, width: …, height: …)`, a size being logical pixels
+/// or `fill`. An image that cannot be drawn shows its payload as text.
 abstract final class NaturalBlockImages {
   /// Draws `image(<url>)` by fetching it.
   static RunRendering? network(CustomRun run) => _drawn(networkImage(run));
@@ -24,21 +20,22 @@ abstract final class NaturalBlockImages {
 
   /// The image `network` draws, or null where it declines.
   static Widget? networkImage(CustomRun run) {
-    final source = sourceOf(run.text);
-    if (source == null || kindOf(source) != ImageSourceKind.network) {
+    final image = _read(run.text);
+    if (image == null || kindOf(image.source) != ImageSourceKind.network) {
       return null;
     }
 
-    return _stepped(
-      run,
-      Image.network(
-        source,
+    return ShapedSize(
+      width: image.width,
+      height: image.height,
+      child: Image.network(
+        image.source,
         fit: BoxFit.contain,
-        semanticLabel: source,
+        semanticLabel: image.source,
         errorBuilder: (_, _, _) => Text(run.text, style: run.style),
         loadingBuilder: (context, child, progress) => progress == null
             ? child
-            : SizedBox.square(dimension: run.style.fontSize! / _stepOf(run)),
+            : SizedBox.square(dimension: run.style.fontSize),
       ),
     );
   }
@@ -47,37 +44,50 @@ abstract final class NaturalBlockImages {
   /// the app resolved from the payload, a relative one for instance; an image
   /// that cannot be drawn still shows the payload as written.
   static Widget? localImage(CustomRun run, {String? path}) {
-    final written = sourceOf(run.text);
-    final source = path ?? written;
+    final written = _read(run.text);
+    final source = path ?? written?.source;
     if (source == null || kindOf(source) != ImageSourceKind.file) return null;
 
     final image = localFileImage(
       source,
-      label: written ?? source,
+      label: written?.source ?? source,
       errorBuilder: (_, _, _) => Text(run.text, style: run.style),
     );
-    return image == null ? null : _stepped(run, image);
+    return image == null
+        ? null
+        : ShapedSize(
+            width: written?.width,
+            height: written?.height,
+            child: image,
+          );
   }
 
   static RunRendering? _drawn(Widget? image) =>
       image == null ? null : widgetRun(image);
 
-  static double _stepOf(CustomRun run) =>
-      run.theme.fontScaleFor(run.decoration.sizeOffset);
+  /// The source of an `image(...)` payload, or null when it cannot be read.
+  static String? sourceOf(String text) => _read(text)?.source;
 
-  static Widget _stepped(CustomRun run, Widget image) =>
-      _Stepped(factor: _stepOf(run), child: image);
+  static ({String source, double? width, double? height})? _read(String text) {
+    final argument = payloadArgument(text, 'image');
+    if (argument == null) return null;
+    if (readArguments(argument) case (positional: [final source], :final named)
+        when source.isNotEmpty && named.keys.every(_sizeNames.contains)) {
+      final sizes = named.map(
+        (name, written) => MapEntry(name, _size(written)),
+      );
+      if (sizes.containsValue(null)) return null;
+      return (source: source, width: sizes['width'], height: sizes['height']);
+    }
+    return null;
+  }
 
-  static const String _prefix = 'image(';
+  static const _sizeNames = {'width', 'height'};
 
-  /// What an `image(...)` payload names, or null when it is not one exactly:
-  /// an empty `image()` and any surrounding whitespace are declined, not
-  /// trimmed away.
-  static String? sourceOf(String text) {
-    if (!text.startsWith(_prefix) || !text.endsWith(')')) return null;
-
-    final source = text.substring(_prefix.length, text.length - 1);
-    return source.isEmpty || source != source.trim() ? null : source;
+  static double? _size(String written) {
+    if (written == 'fill') return double.infinity;
+    final size = double.tryParse(written);
+    return size != null && size > 0 ? size : null;
   }
 
   /// Where a source points: a network URL, a local file, or a path relative to
@@ -99,71 +109,4 @@ abstract final class NaturalBlockImages {
         ? ImageSourceKind.file
         : ImageSourceKind.relative;
   }
-}
-
-/// An image at [factor] times the size it takes where it stands, its own
-/// size or less, so a `:-` shows even on an image its space has already
-/// shrunk. It never grows past that space.
-class _Stepped extends SingleChildRenderObjectWidget {
-  final double factor;
-
-  const _Stepped({required this.factor, required Widget super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderStepped(factor);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderStepped renderObject) {
-    renderObject.factor = factor;
-  }
-}
-
-class _RenderStepped extends RenderProxyBox {
-  _RenderStepped(this._factor);
-
-  double _factor;
-  set factor(double value) {
-    if (value == _factor) return;
-    _factor = value;
-    markNeedsLayout();
-  }
-
-  Size _sizeWithin(BoxConstraints constraints, RenderBox child) =>
-      constraints.constrainSizeAndAttemptToPreserveAspectRatio(
-        child.getDryLayout(constraints.loosen()) * _factor,
-      );
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => switch (child) {
-    final child? => _sizeWithin(constraints, child),
-    null => constraints.smallest,
-  };
-
-  @override
-  void performLayout() {
-    final child = this.child;
-    if (child == null) {
-      size = constraints.smallest;
-      return;
-    }
-    size = _sizeWithin(constraints, child);
-    child.layout(BoxConstraints.tight(size));
-  }
-
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      super.computeMinIntrinsicWidth(height) * _factor;
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      super.computeMaxIntrinsicWidth(height) * _factor;
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      super.computeMinIntrinsicHeight(width) * _factor;
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      super.computeMaxIntrinsicHeight(width) * _factor;
 }

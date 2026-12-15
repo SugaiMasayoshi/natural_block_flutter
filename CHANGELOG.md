@@ -1,5 +1,13 @@
 ## Unreleased
 
+- Breaking: an image is sized by `width:` and `height:` in its payload,
+  `image(a.png, width: 800)`, in logical pixels or `fill`, where the `:+` /
+  `:-` steps around it scaled it. With one, the other keeps the image's
+  shape; with both, it fits inside them. The decoration around an image no
+  longer sizes it. A payload with a second source, another name, or a size
+  it cannot read is declined and shows as written. The source may be in
+  `"…"`, for one with a comma in it, and spaces around it are trimmed.
+
 - Breaking: built on natural_block's customs as raw regions with `@` before
   the fence. An inline custom, `` @`...` ``, still goes to the `customs`
   handlers. A custom block, `` @``` `` at the start of a line, goes to the

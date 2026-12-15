@@ -66,9 +66,9 @@ const samples = [
     '@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl.jpg)`',
   ),
   Sample(
-    '画像にも :++ と寄せが効く(左が標準、右が3段階拡大)',
+    '画像の大きさは width: と height: で書く(左が元の大きさ、右が幅 400)。寄せも効く',
     '=^@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg)`'
-        '^:+++@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg)`^',
+        '^@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg, width: 400)`^',
   ),
   Sample(
     'クイズ(構文の追加なし、correct(...) と wrong(...) というカスタムの慣習)\n'

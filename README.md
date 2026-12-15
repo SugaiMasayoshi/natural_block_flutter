@@ -219,11 +219,26 @@ NaturalBlockView(
 
   To read a file the app resolved, from the document's folder for instance,
   pass it as `path`: `NaturalBlockImages.localImage(run, path: resolved)`
-  keeps the steps and shows the payload as written when the file is missing.
+  keeps the size written and shows the payload as written when the file is
+  missing.
 
-- An image takes its own size, or less where its space is narrower, and
-  each `:+` / `:-` step scales it from there as `fontScaleFor` scales text.
-  It never grows past its space.
+- An image takes its own size, or less where its space is narrower. Size it
+  with `width:` and `height:`, in logical pixels or as `fill` for all the
+  space there is.
+
+  ```text
+  @`image(photos/a.png, width: 800)`
+  @`image(photos/a.png, height: fill)`
+  @`image("https://example.com/a,b.png", width: 400, height: 300)`
+  ```
+
+  With one of them, the other follows the image's shape; with both, the
+  image fits inside them, keeping its shape. Either way it never grows past
+  its space. The decoration around it (`:+` / `:-`) does not size it.
+- A payload it cannot read is declined, not drawn: two sources, a name
+  other than `width` and `height`, or a size that is neither a positive
+  number nor `fill`. It shows as written, so a slip like `widht: 800` is
+  seen.
 
 ### A payload convention
 
@@ -243,8 +258,10 @@ it as text.
 For a payload of your own that takes an argument, follow `image(...)`:
 `payloadArgument(run.text, 'note')` gives what is inside `note(...)`, or null
 when the payload is not one. It works in a handler and on text picked out of
-the tree alike. Separate several values with commas and split them with
-`splitArguments`.
+the tree alike. Separate several values with commas and read them with
+`readArguments`; a value written `name: value` has a name. Declining a
+payload with an argument it cannot read, or a name it does not know, shows
+its writer the text as written.
 
 ## Custom blocks
 
