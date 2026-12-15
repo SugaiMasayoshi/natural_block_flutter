@@ -28,7 +28,7 @@ class Notes extends StatelessWidget {
       source:
           '=:++*Release notes\n'
           '<:%Fixed:% a crash on start. C++ and 100% need no escaping.\n'
-          'Details: :@https://example.com:@\n'
+          'Details: @`https://example.com`\n'
           '^<Item^>Price^\n'
           '^Apple^>100^',
       customs: [links, NaturalBlockImages.network],
