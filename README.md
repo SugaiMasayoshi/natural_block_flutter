@@ -324,6 +324,19 @@ const builders = NaturalBlockBuilders(text: spacedText);
 - A builder gets no `BuildContext`. To read an inherited widget, return a
   `Builder`, so Flutter redraws only that part when it changes.
 
+## Reading what was written from what was drawn
+
+Each run in a line, and each raw block, is drawn as a `NodeSpan` holding
+its node; a span a handler returns goes inside its run's `NodeSpan`.
+`NodeSpan.at(paragraph.text, offset)` finds the node from a character's
+position in a `RenderParagraph`, so what reads the drawn result gets the
+decoration as written rather than guessing it from the style.
+
+```dart
+final node = NodeSpan.at(paragraph.text, offset)?.node;
+if (node is InlineNode) print(node.decoration);
+```
+
 ## Limitations
 
 - A spacer, a line of `|` alone, shares out height only where the height has

@@ -94,7 +94,8 @@ void main() {
       await pumpImages(tester, '@`image(https://example.invalid/a.png)`');
 
       final richText = tester.widget<RichText>(find.byType(RichText));
-      final child = (richText.text as TextSpan).children!.single as TextSpan;
+      final line = (richText.text as TextSpan).children!.single as TextSpan;
+      final child = line.children!.single as NodeSpan;
 
       expect(
         child.children!.single,

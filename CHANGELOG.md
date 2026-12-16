@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Each run in a line, and each raw block, is drawn as a `NodeSpan` that
+  holds its node, with a handler's span inside its run's. `NodeSpan.at`
+  finds the node for a character of a `RenderParagraph`, to read a drawn
+  result's decoration as written.
+
 - Breaking: the core no longer depends on Material.
   `NaturalBlockTheme.resolve(scheme)` moved to
   `package:natural_block_flutter/material.dart`, and `NaturalBlockView` no

@@ -4,6 +4,7 @@ import 'package:natural_block/natural_block.dart';
 import '../custom/run_handler.dart';
 import '../render/natural_block_builders.dart';
 import 'natural_block_theme.dart';
+import 'node_span.dart';
 
 class TextNodeView extends StatefulWidget {
   final TextNode node;
@@ -114,14 +115,15 @@ typedef _SpanInputs = ({
         theme.styleFor(run.decoration, baseSize: baseSize, kind: kind);
     switch (run) {
       case RawSpanNode():
-        return TextSpan(
+        return NodeSpan(
+          node: run,
           text: run.text,
           style: styleOf(kind: theme.raw)
               .copyWith(backgroundColor: theme.rawDecoration?.color),
         );
 
       case TextSpanNode():
-        return TextSpan(text: run.text, style: styleOf());
+        return NodeSpan(node: run, text: run.text, style: styleOf());
 
       case CustomSpanNode():
         final style = styleOf(kind: theme.custom);
@@ -152,8 +154,11 @@ typedef _SpanInputs = ({
           if (claimed != null) break;
         }
 
-        if (claimed != null) disposes.add(claimed.dispose);
-        return claimed?.span ?? TextSpan(text: run.text, style: style);
+        if (claimed == null) {
+          return NodeSpan(node: run, text: run.text, style: style);
+        }
+        disposes.add(claimed.dispose);
+        return NodeSpan(node: run, children: [claimed.span]);
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
 import 'natural_block_theme.dart';
+import 'node_span.dart';
 
 class RawNodeView extends StatelessWidget {
   final RawNode node;
@@ -18,7 +19,7 @@ class RawNodeView extends StatelessWidget {
       kind: theme.raw,
     );
     final content = Text.rich(
-      TextSpan(text: node.text, style: rootStyle.merge(style)),
+      NodeSpan(node: node, text: node.text, style: rootStyle.merge(style)),
       // Not the block's alignment: centring each line would undo indentation.
       textAlign: TextAlign.start,
     );

@@ -313,6 +313,19 @@ const builders = NaturalBlockBuilders(text: spacedText);
   `Builder` を返してください。それが変わったとき、Flutter はその部分だけを
   描き直します。
 
+## 描いた文字から書いたものを知る
+
+文中の区間とコードのブロックは、それぞれのノードを持つ `NodeSpan` で描きます。
+ハンドラが返した span も、その区間の `NodeSpan` の中に入ります。
+`NodeSpan.at(paragraph.text, offset)` で、`RenderParagraph` の文字の位置から
+ノードを引けるので、描いた結果を読むとき、装飾をスタイルから推し量らずに、
+書かれたとおりに取れます。
+
+```dart
+final node = NodeSpan.at(paragraph.text, offset)?.node;
+if (node is InlineNode) print(node.decoration);
+```
+
 ## 制限
 
 - `|` だけの行の伸びる余白は、高さに上限があるときだけ余りを分けます。Scaffold
