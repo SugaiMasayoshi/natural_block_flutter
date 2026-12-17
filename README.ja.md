@@ -223,6 +223,11 @@ NaturalBlockView(
   `NaturalBlockImages.localImage(run, path: resolved)` は書いた大きさに従い、
   ファイルがないときは書いたとおりの中身を出します。
 
+  文書の外、たとえばページの背景に画像を置くには、
+  `NaturalBlockImages.imageOf(source, fit: BoxFit.cover)` を使います。URL か
+  ファイルのパスを `fit` のとおりに描き、相対パスや、Web でのファイルには null を
+  返します。
+
 - 画像は元の大きさで、置いた場所が狭ければそれに収まる大きさで描かれます。
   大きさは `width:` と `height:` で、論理ピクセルか、置いた場所いっぱいの
   `fill` で書きます。

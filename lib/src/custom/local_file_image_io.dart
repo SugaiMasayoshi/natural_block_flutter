@@ -6,6 +6,7 @@ Widget? localFileImage(
   String source, {
   required String label,
   required ImageErrorWidgetBuilder errorBuilder,
+  BoxFit fit = BoxFit.contain,
 }) {
   final uri = Uri.tryParse(source);
   if (uri == null) return null;
@@ -25,7 +26,7 @@ Widget? localFileImage(
 
   return Image.file(
     File(path),
-    fit: BoxFit.contain,
+    fit: fit,
     semanticLabel: label,
     errorBuilder: errorBuilder,
   );

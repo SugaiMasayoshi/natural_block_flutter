@@ -62,6 +62,31 @@ abstract final class NaturalBlockImages {
           );
   }
 
+  /// An image of [source], a URL or a file path, as [fit] places it in its
+  /// space; null for a relative path, or a file where there is no `dart:io`.
+  static Widget? imageOf(
+    String source, {
+    BoxFit fit = BoxFit.contain,
+    ImageErrorWidgetBuilder? errorBuilder,
+  }) {
+    final shown = errorBuilder ?? (_, _, _) => const SizedBox.shrink();
+    return switch (kindOf(source)) {
+      ImageSourceKind.network => Image.network(
+        source,
+        fit: fit,
+        semanticLabel: source,
+        errorBuilder: shown,
+      ),
+      ImageSourceKind.file => localFileImage(
+        source,
+        label: source,
+        errorBuilder: shown,
+        fit: fit,
+      ),
+      ImageSourceKind.relative => null,
+    };
+  }
+
   static RunRendering? _drawn(Widget? image) =>
       image == null ? null : widgetRun(image);
 

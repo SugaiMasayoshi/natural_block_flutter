@@ -87,6 +87,27 @@ void main() {
     }
   });
 
+  test(
+    'imageOf draws a URL or a file as fit says, and not a relative path',
+    () {
+      final network = NaturalBlockImages.imageOf(
+        'https://example.invalid/a.png',
+        fit: BoxFit.cover,
+      );
+      final file = NaturalBlockImages.imageOf('C:/a.png', fit: BoxFit.cover);
+
+      expect(
+        network,
+        isA<Image>().having((image) => image.fit, 'fit', BoxFit.cover),
+      );
+      expect(
+        file,
+        isA<Image>().having((image) => image.fit, 'fit', BoxFit.cover),
+      );
+      expect(NaturalBlockImages.imageOf('images/a.png'), isNull);
+    },
+  );
+
   group('Images', () {
     testWidgets('an image payload becomes a WidgetSpan, not text', (
       tester,

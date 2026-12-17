@@ -231,6 +231,11 @@ NaturalBlockView(
   keeps the size written and shows the payload as written when the file is
   missing.
 
+  For an image outside the document, such as a page's background,
+  `NaturalBlockImages.imageOf(source, fit: BoxFit.cover)` draws a URL or a
+  file path as `fit` places it, and gives null for a relative path, or for
+  a file on the web.
+
 - An image takes its own size, or less where its space is narrower. Size it
   with `width:` and `height:`, in logical pixels or as `fill` for all the
   space there is.
