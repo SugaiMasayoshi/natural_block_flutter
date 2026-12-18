@@ -7,6 +7,7 @@ export 'src/custom/run_handler.dart';
 export 'src/render/default_builders.dart';
 export 'src/render/natural_block_builders.dart';
 export 'src/render/natural_block_render.dart';
+export 'src/theme/font_scale.dart';
 export 'src/theme/natural_block_theme.dart';
 export 'src/widget/column_node_view.dart';
 export 'src/widget/natural_block_view.dart';

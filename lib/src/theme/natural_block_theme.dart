@@ -1,8 +1,8 @@
-import 'dart:math' show pow;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
+
+import 'font_scale.dart';
 
 final _fontHeights = <TextStyle, double>{};
 
@@ -42,10 +42,8 @@ class NaturalBlockTheme {
 
   final TextStyle custom;
 
-  /// How many times the size around it a run `sizeOffset` steps of `:+` or
-  /// `:-` is drawn. A step is 1.2 times by default. A top-level function keeps
-  /// the theme `const`, and equal from one build to the next.
-  final double Function(int sizeOffset) fontScaleFor;
+  /// 1.2 times per step by default.
+  final FontScale fontScale;
 
   final EdgeInsets tableCellPadding;
 
@@ -78,7 +76,7 @@ class NaturalBlockTheme {
     this.positive = const TextStyle(),
     this.emphasis = const TextStyle(fontWeight: FontWeight.bold),
     this.custom = const TextStyle(decoration: TextDecoration.underline),
-    this.fontScaleFor = _twentyPercentPerStep,
+    this.fontScale = const FontScale.steps(1.2),
     this.tableCellPadding = const EdgeInsets.symmetric(
       horizontal: 8,
       vertical: 4,
@@ -131,7 +129,7 @@ class NaturalBlockTheme {
 
   /// The style one run draws with: [base], then its tone and emphasis, then
   /// [kind], the look of the kind of run it is, such as [custom] for a
-  /// custom, at [baseSize] scaled by [fontScaleFor]. The size comes only from
+  /// custom, at [baseSize] scaled by [fontScale]. The size comes only from
   /// these: a `fontSize` in the tone, emphasis or [kind] styles is not used.
   ///
   /// The space a `height` in [base] adds to the font's own line height stays
@@ -143,7 +141,7 @@ class NaturalBlockTheme {
     required double baseSize,
     TextStyle? kind,
   }) {
-    final scale = fontScaleFor(decoration.sizeOffset);
+    final scale = fontScale.scaleFor(decoration.sizeOffset);
     final bodyHeight = base.height;
     final style = base
         .merge(switch (decoration.tone) {
@@ -170,7 +168,7 @@ class NaturalBlockTheme {
     TextStyle? positive,
     TextStyle? emphasis,
     TextStyle? custom,
-    double Function(int sizeOffset)? fontScaleFor,
+    FontScale? fontScale,
     EdgeInsets? tableCellPadding,
     TableBorder? tableBorder,
     bool? striped,
@@ -185,7 +183,7 @@ class NaturalBlockTheme {
     positive: positive ?? this.positive,
     emphasis: emphasis ?? this.emphasis,
     custom: custom ?? this.custom,
-    fontScaleFor: fontScaleFor ?? this.fontScaleFor,
+    fontScale: fontScale ?? this.fontScale,
     tableCellPadding: tableCellPadding ?? this.tableCellPadding,
     tableBorder: tableBorder ?? this.tableBorder,
     striped: striped ?? this.striped,
@@ -203,7 +201,7 @@ class NaturalBlockTheme {
     positive,
     emphasis,
     custom,
-    fontScaleFor,
+    fontScale,
     tableCellPadding,
     tableBorder,
     striped,
@@ -222,5 +220,3 @@ class NaturalBlockTheme {
   @override
   int get hashCode => Object.hashAll(_fields);
 }
-
-double _twentyPercentPerStep(int sizeOffset) => pow(1.2, sizeOffset).toDouble();

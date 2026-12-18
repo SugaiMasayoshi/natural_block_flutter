@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Breaking: `NaturalBlockTheme.fontScaleFor`, a function, is now
+  `fontScale`, a `FontScale`. `FontScale.steps(1.2, min:, max:)` scales by
+  a step per `:+` / `:-` and compares by its numbers, so a theme built
+  anew each build stays equal; subclass `FontScale` for any other curve.
+
 - `NaturalBlockImages.imageOf(source, fit: ...)` draws a URL or a file path
   outside a document, such as a page's background.
 

@@ -127,7 +127,7 @@ laid over these, so one that names no color keeps the scheme's.
 | Field | Controls |
 |---|---|
 | `base`, `negative`, `positive`, `emphasis`, `custom` | Text styles for each decoration |
-| `fontScaleFor` | How many times the size around it each `:+` / `:-` step draws; 1.2 per step by default |
+| `fontScale` | How many times the size around it each `:+` / `:-` step draws; `FontScale.steps(1.2)`, 1.2 per step, by default, with `min:` and `max:` to bound the scale |
 | `tableCellPadding`, `tableBorder`, `striped`, `tableStripe` | Tables |
 | `raw`, `rawPadding`, `rawDecoration`, `rawScrollsHorizontally` | Code regions |
 

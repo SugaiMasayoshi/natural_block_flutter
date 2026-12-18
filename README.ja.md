@@ -126,7 +126,7 @@ Material のアプリでは、`package:natural_block_flutter/material.dart` の
 | フィールド | 決めるもの |
 |---|---|
 | `base`、`negative`、`positive`、`emphasis`、`custom` | 装飾ごとの文字のスタイル |
-| `fontScaleFor` | `:+` / `:-` の段ごとに、周りの文字の何倍で描くか。既定は1段 1.2 倍 |
+| `fontScale` | `:+` / `:-` の段ごとに、周りの文字の何倍で描くか。既定は `FontScale.steps(1.2)` で1段 1.2 倍。`min:` と `max:` で倍率の下限と上限を決められる |
 | `tableCellPadding`、`tableBorder`、`striped`、`tableStripe` | 表 |
 | `raw`、`rawPadding`、`rawDecoration`、`rawScrollsHorizontally` | コードの区間 |
 

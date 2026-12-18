@@ -6,13 +6,44 @@ import 'package:natural_block_flutter/material.dart';
 import 'package:natural_block_flutter/natural_block_flutter.dart';
 
 void main() {
+  group('FontScale.steps', () {
+    test('multiplies by the step for each step', () {
+      const scale = FontScale.steps(2);
+      expect(
+        [
+          for (final offset in [-2, 0, 3]) scale.scaleFor(offset),
+        ],
+        [0.25, 1, 8],
+      );
+    });
+
+    test('keeps the scale between min and max', () {
+      const scale = FontScale.steps(2, min: 0.5, max: 4);
+      expect(
+        [
+          for (final offset in [-3, -1, 2, 5]) scale.scaleFor(offset),
+        ],
+        [0.5, 0.5, 4, 4],
+      );
+      expect(const FontScale.steps(2, min: 3).scaleFor(5), 32);
+    });
+
+    test('is equal when its numbers are', () {
+      expect(
+        FontScale.steps(2, max: 4.0 + 0),
+        const FontScale.steps(2, max: 4),
+      );
+      expect(const FontScale.steps(2), isNot(const FontScale.steps(3)));
+    });
+  });
+
   group('NaturalBlockTheme.styleFor', () {
-    const theme = NaturalBlockTheme(fontScaleFor: _doublePerStep);
+    const theme = NaturalBlockTheme(fontScale: FontScale.steps(2));
 
     TextStyle styleOf(SpanDecoration decoration, {double baseSize = 14}) =>
         theme.styleFor(decoration, baseSize: baseSize);
 
-    test('a size step scales baseSize by fontScaleFor', () {
+    test('a size step scales baseSize by fontScale', () {
       expect(styleOf(SpanDecoration(sizeOffset: 2)).fontSize, 14 * 4);
       expect(styleOf(SpanDecoration(sizeOffset: -1)).fontSize, 14 / 2);
       expect(
@@ -29,7 +60,7 @@ void main() {
     test('the space a base height adds stays the same at every size', () {
       const spaced = NaturalBlockTheme(
         base: TextStyle(height: 1.5),
-        fontScaleFor: _doublePerStep,
+        fontScale: FontScale.steps(2),
       );
       double spaceAround(int sizeOffset) {
         final style = spaced.styleFor(
@@ -75,7 +106,7 @@ void main() {
         emphasis: const TextStyle(fontStyle: FontStyle.italic),
       ),
       'custom': base.copyWith(custom: const TextStyle(color: Colors.pink)),
-      'fontScaleFor': base.copyWith(fontScaleFor: _doublePerStep),
+      'fontScale': base.copyWith(fontScale: const FontScale.steps(2)),
       'tableCellPadding': base.copyWith(
         tableCellPadding: const EdgeInsets.all(99),
       ),
@@ -220,5 +251,3 @@ void main() {
     });
   });
 }
-
-double _doublePerStep(int sizeOffset) => pow(2, sizeOffset).toDouble();
