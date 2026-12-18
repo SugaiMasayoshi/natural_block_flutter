@@ -6,8 +6,8 @@ import 'package:natural_block/natural_block.dart';
 import '../custom/run_handler.dart';
 import '../render/natural_block_builders.dart';
 import '../render/natural_block_render.dart';
+import '../theme/natural_block_theme.dart';
 import 'column_node_view.dart';
-import 'natural_block_theme.dart';
 
 /// Draws natural_block markup: from a [NaturalBlockView.new] source, or from
 /// a [NaturalBlockView.document] tree already parsed.

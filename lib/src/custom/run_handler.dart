@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
-import '../widget/natural_block_theme.dart';
+import '../theme/natural_block_theme.dart';
 
 /// How one custom run is drawn: the span to put in the line, and what to
 /// release when the line is rebuilt or goes away.

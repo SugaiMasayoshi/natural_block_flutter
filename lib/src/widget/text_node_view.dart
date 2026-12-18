@@ -3,7 +3,7 @@ import 'package:natural_block/natural_block.dart';
 
 import '../custom/run_handler.dart';
 import '../render/natural_block_builders.dart';
-import 'natural_block_theme.dart';
+import '../theme/natural_block_theme.dart';
 import 'node_span.dart';
 
 class TextNodeView extends StatefulWidget {

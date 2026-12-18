@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
-import 'natural_block_theme.dart';
+import '../theme/natural_block_theme.dart';
 import 'node_span.dart';
 
 class RawNodeView extends StatelessWidget {

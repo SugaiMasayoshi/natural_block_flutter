@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../widget/natural_block_theme.dart';
+import '../theme/natural_block_theme.dart';
 
 final _positiveLight = ColorScheme.fromSeed(seedColor: Colors.green).primary;
 final _positiveDark = ColorScheme.fromSeed(

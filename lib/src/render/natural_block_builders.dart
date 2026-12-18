@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
 import '../custom/run_handler.dart';
-import '../widget/natural_block_theme.dart';
+import '../theme/natural_block_theme.dart';
 import 'default_builders.dart';
 
 /// Draws one node of kind [T].
