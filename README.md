@@ -6,7 +6,7 @@ Flutter widgets that render [natural_block](https://github.com/SugaiMasayoshi/na
 a lightweight markup language that leaves ordinary prose alone. Blocks,
 rows, tables, alignment, spacers, semantic decoration and code become
 `Column`, `Row`, `Table`, `Spacer` and selectable `Text.rich` widgets,
-styled from your app's color scheme.
+colored to match the text around them.
 
 See the [natural_block README](https://github.com/SugaiMasayoshi/natural_block#readme)
 for the syntax.
@@ -298,8 +298,9 @@ const builders = NaturalBlockBuilders(custom: notes);
 ## Builders
 
 `NaturalBlockBuilders` has one builder per kind of node: `row`, `cell`,
-`column`, `table`, `tableCell`, `text`, `raw`, `custom` and `spacer`. Each defaults to the one
-that draws that kind as usual, so you name only what you change. The
+`column`, `table`, `tableCell`, `text`, `raw`, `custom` and `spacer`. Each
+defaults to the one that draws that kind as usual, so you name only what
+you change. The
 default `spacer` is a `SpacerNodeView`, sharing out the height left over,
 with its `child` drawn in that height; another widget, such as a gap of a
 fixed height, can take its place:

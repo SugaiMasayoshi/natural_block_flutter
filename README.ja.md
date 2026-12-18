@@ -6,7 +6,7 @@
 [natural_block](https://github.com/SugaiMasayoshi/natural_block) を描く、Flutter
 のウィジェットです。ブロック、横並び、表、寄せ、伸びる余白、意味に基づく装飾、
 コードが、`Column`、`Row`、`Table`、`Spacer`、選択できる `Text.rich` になり、
-アプリの配色に合わせて描かれます。
+周りの文字の色に合わせて描かれます。
 
 構文は
 [natural_block の README](https://github.com/SugaiMasayoshi/natural_block/blob/main/README.ja.md)
@@ -287,8 +287,9 @@ const builders = NaturalBlockBuilders(custom: notes);
 ## ビルダ
 
 `NaturalBlockBuilders` は、ノードの種類ごとに1つのビルダを持ちます：`row`、
-`cell`、`column`、`table`、`tableCell`、`text`、`raw`、`custom`、`spacer`。それぞれの既定は、その
-種類をいつもどおりに描くものなので、変えるものだけを指定します。既定の `spacer`
+`cell`、`column`、`table`、`tableCell`、`text`、`raw`、`custom`、`spacer`。
+それぞれの既定は、その種類をいつもどおりに描くものなので、変えるものだけを
+指定します。既定の `spacer`
 は、余った高さを分け合う `SpacerNodeView` です。`child` で、その高さの中に何か
 を描けます。決まった高さの空白などに差し替えることもできます。
 
