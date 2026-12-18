@@ -13,7 +13,7 @@ import 'column_node_view.dart';
 /// a [NaturalBlockView.document] tree already parsed.
 sealed class NaturalBlockView extends StatefulWidget {
   /// Null is `const NaturalBlockTheme()`. The colours it leaves open come
-  /// from the ambient `Theme`.
+  /// from the text colour.
   final NaturalBlockTheme? theme;
 
   /// Must be `const`: a builder that reads your state would draw it once and
