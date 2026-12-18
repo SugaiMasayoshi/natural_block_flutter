@@ -1,4 +1,4 @@
-## Unreleased
+## 0.5.0
 
 - Breaking: `NaturalBlockTheme.fontScaleFor`, a function, is now
   `fontScale`, a `FontScale`. `FontScale.steps(1.2, min:, max:)` scales by
