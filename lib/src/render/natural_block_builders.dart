@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
+import '../custom/custom_block.dart';
 import '../custom/run_handler.dart';
 import '../theme/natural_block_theme.dart';
 import 'default_builders.dart';
@@ -24,14 +25,18 @@ class NaturalBlockScope {
   /// The handlers a custom run is offered to, in order.
   final List<RunHandler> customRuns;
 
+  /// The handlers a custom block is offered to, in order.
+  final List<BlockHandler> customBlocks;
+
   @internal
   const NaturalBlockScope({
     this.theme = const NaturalBlockTheme(),
     this.builders = NaturalBlockBuilders.defaults,
     this.customRuns = const [],
+    this.customBlocks = const [],
   });
 
-  List<Object?> get _fields => [theme, builders, customRuns];
+  List<Object?> get _fields => [theme, builders, customRuns, customBlocks];
 
   @override
   bool operator ==(Object other) =>
@@ -58,8 +63,7 @@ class NaturalBlockBuilders {
 
   final NodeBuilder<RawNode> raw;
 
-  /// A custom block. What it means is the app's: switch on its payload and
-  /// fall back to [buildCustomNode], which draws its text as a raw block.
+  /// A custom block. The default offers it to the view's `customBlocks`.
   final NodeBuilder<CustomNode> custom;
 
   /// The default takes the spacer's share of the height left over; another

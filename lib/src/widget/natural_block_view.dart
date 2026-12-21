@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 import 'package:natural_block/natural_block.dart';
 
+import '../custom/custom_block.dart';
 import '../custom/run_handler.dart';
 import '../render/natural_block_builders.dart';
 import '../render/natural_block_render.dart';
@@ -29,11 +30,16 @@ sealed class NaturalBlockView extends StatefulWidget {
   /// `BuildContext` through `tappableText`'s `onTap` instead.
   final List<RunHandler> customRuns;
 
+  /// The handlers a custom block is offered to, in order, until one claims
+  /// it. Must be `const`, as [customRuns] must.
+  final List<BlockHandler> customBlocks;
+
   const NaturalBlockView._({
     super.key,
     required this.theme,
     required this.builders,
     required this.customRuns,
+    required this.customBlocks,
   });
 
   /// Parses [source] and draws it.
@@ -43,6 +49,7 @@ sealed class NaturalBlockView extends StatefulWidget {
     NaturalBlockTheme? theme,
     @mustBeConst NaturalBlockBuilders builders,
     @mustBeConst List<RunHandler> customRuns,
+    @mustBeConst List<BlockHandler> customBlocks,
   }) = _SourceView;
 
   /// Draws [document] without parsing, for a tree that was parsed to be read
@@ -53,6 +60,7 @@ sealed class NaturalBlockView extends StatefulWidget {
     NaturalBlockTheme? theme,
     @mustBeConst NaturalBlockBuilders builders,
     @mustBeConst List<RunHandler> customRuns,
+    @mustBeConst List<BlockHandler> customBlocks,
   }) = _DocumentView;
 
   @override
@@ -68,6 +76,7 @@ final class _SourceView extends NaturalBlockView {
     super.theme,
     super.builders = NaturalBlockBuilders.defaults,
     super.customRuns = const [],
+    super.customBlocks = const [],
   }) : super._();
 }
 
@@ -80,6 +89,7 @@ final class _DocumentView extends NaturalBlockView {
     super.theme,
     super.builders = NaturalBlockBuilders.defaults,
     super.customRuns = const [],
+    super.customBlocks = const [],
   }) : super._();
 }
 
@@ -143,6 +153,7 @@ class _NaturalBlockViewState extends State<NaturalBlockView> {
       theme: theme,
       builders: widget.builders,
       customRuns: widget.customRuns,
+      customBlocks: widget.customBlocks,
     );
 
     if (_cached == null ||

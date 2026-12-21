@@ -83,11 +83,12 @@ class Example extends StatelessWidget {
 - `builders` -- a `NaturalBlockBuilders` that replaces the widget for a kind
   of node.
 - `customRuns` -- handlers for inline customs (`` @`...` ``). Empty by
-  default, so inline customs are styled but inert. A custom block is drawn
-  by the `custom` builder (see "Custom blocks" below).
+  default, so inline customs are styled but inert.
+- `customBlocks` -- handlers for custom blocks (`` @``` ``); see "Custom
+  blocks" below.
 
-`customRuns` and `builders` must be `const`; the analyzer warns when they are
-not. Write handlers and builders as top-level functions.
+`customRuns`, `customBlocks` and `builders` must be `const`; the analyzer
+warns when they are not. Write handlers and builders as top-level functions.
 
 Wrap the view in a `SelectionArea` to make the text selectable across
 blocks and cells.
@@ -280,20 +281,26 @@ its writer the text as written.
 ## Custom blocks
 
 A custom block (`CustomNode`), written with `` @``` `` at the start of a
-line, is drawn by the `custom` builder. What follows the fence on its line
-is its `payload`, and the lines after it its `text`. The default,
-`buildCustomNode`, draws the `text` as a raw block, and nothing when it is
+line, is offered to the `customBlocks` handlers in order as a
+`CustomBlock`, and the first to return a widget draws it. What follows the
+fence on its line is its `payload`, and the lines after it its `text`. One
+no handler draws shows its `text` as a raw block, and nothing when that is
 empty, so what was written still reads in an app that does not know it.
 
 ```dart
-Widget notes(CustomNode node, NaturalBlockScope scope) =>
-    switch (payloadParts(node.payload)) {
-      (name: 'note', argument: _) => const SizedBox.shrink(),
-      _ => buildCustomNode(node, scope),
-    };
+Widget? notes(CustomBlock block) => switch (payloadParts(block.payload)) {
+  (name: 'note', argument: _) => const SizedBox.shrink(),
+  _ => null,
+};
 
-const builders = NaturalBlockBuilders(custom: notes);
+NaturalBlockView(source: source, customBlocks: const [notes]);
 ```
+
+- `block.style` is what a custom run with the block's decoration would be
+  drawn with, its size resolved; use it to show the payload as text.
+- A block handler returns a widget, so unlike an inline one it has nothing
+  to release later.
+- `unclaimedBlock(block)` gives what a block no handler draws looks like.
 
 ## Builders
 
@@ -320,7 +327,7 @@ const builders = NaturalBlockBuilders(text: spacedText);
     `buildTableNode`, `buildTableCellNode`, `buildTextNode`, `buildRawNode`,
     `buildCustomNode`, `buildSpacerNode`
   - Widgets: `RowNodeView`, `ColumnNodeView`, `TableNodeView`,
-    `TextNodeView`, `RawNodeView`, `SpacerNodeView`
+    `TextNodeView`, `RawNodeView`, `CustomNodeView`, `SpacerNodeView`
 - A `SpacerNodeView` takes height only when a `SpacerRoom` above it says
   the column's height has an upper bound. In a column of your own, tell its
   spacers with a `SpacerRoom`.

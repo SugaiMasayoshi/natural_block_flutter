@@ -1,5 +1,12 @@
 ## Unreleased
 
+- `NaturalBlockView.customBlocks` takes `BlockHandler`s. The default
+  `custom` builder, `buildCustomNode`, draws a `CustomNodeView`, which
+  offers the block to them as a `CustomBlock`, in order, as `customRuns`
+  are offered an inline one; the first to return a widget draws it, and
+  `unclaimedBlock` draws one none claims. `CustomBlock.style` is the style
+  a custom run with its decoration would have, its size resolved.
+
 - Breaking: `NaturalBlockView.customs` and `NaturalBlockScope.customs` are
   now `customRuns`, as they take handlers for custom runs only.
 

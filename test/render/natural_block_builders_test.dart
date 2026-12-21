@@ -115,23 +115,52 @@ void main() {
       expect(find.byType(TextNodeView), findsNothing);
     });
 
-    testWidgets('a custom block goes to custom, in a table cell too', (
+    testWidgets('a custom block goes to customBlocks, in a table cell too', (
       tester,
     ) async {
       final payloads = <String>[];
-      await pump(
-        tester,
-        '@```note(slow)\nx\n```\n~\n@```page\n```^b\n~',
-        NaturalBlockBuilders(
-          custom: (node, scope) {
-            payloads.add(node.payload);
-            return const SizedBox.square(dimension: 10);
-          },
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NaturalBlockView(
+            source: '@```note(slow)\nx\n```\n~\n@```page\n```^b\n~',
+            // ignore: non_const_argument_for_const_parameter
+            customBlocks: [
+              (block) {
+                payloads.add(block.payload);
+                return const SizedBox.square(dimension: 10);
+              },
+            ],
+          ),
         ),
       );
 
       expect(payloads, ['note(slow)', 'page']);
       expect(find.byType(RawNodeView), findsNothing);
+    });
+
+    testWidgets('a custom block is offered the style of a custom run with its '
+        'decoration, at the size of the text around it', (tester) async {
+      double? size;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DefaultTextStyle(
+            style: const TextStyle(fontSize: 40),
+            child: NaturalBlockView(
+              source: ':+@```note\n```',
+              theme: const NaturalBlockTheme(fontScale: FontScale.steps(2)),
+              // ignore: non_const_argument_for_const_parameter
+              customBlocks: [
+                (block) {
+                  size = block.style.fontSize;
+                  return null;
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(size, 80);
     });
 
     testWidgets('a custom block no app took shows its text as raw', (
@@ -146,6 +175,55 @@ void main() {
       expect(find.byType(RawNodeView), findsOneWidget);
       expect(find.text('say this', findRichText: true), findsOneWidget);
       expect(find.textContaining('note', findRichText: true), findsNothing);
+    });
+
+    testWidgets('customBlocks are offered a custom block in order, until one '
+        'claims it', (tester) async {
+      final offered = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NaturalBlockView(
+            source: '@```note(slow)\nsay this\n```\n@```page\n```',
+            // ignore: non_const_argument_for_const_parameter
+            customBlocks: [
+              (block) {
+                offered.add('first ${block.payload}');
+                return null;
+              },
+              (block) {
+                offered.add('second ${block.payload}');
+                return block.payload == 'page' ? const Placeholder() : null;
+              },
+            ],
+          ),
+        ),
+      );
+
+      expect(offered, [
+        'first note(slow)',
+        'second note(slow)',
+        'first page',
+        'second page',
+      ]);
+      expect(find.byType(Placeholder), findsOneWidget);
+      expect(find.text('say this', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('a block handler that throws is reported and passed over', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NaturalBlockView(
+            source: '@```note\nsay this\n```',
+            // ignore: non_const_argument_for_const_parameter
+            customBlocks: [(block) => throw StateError('broken')],
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isStateError);
+      expect(find.text('say this', findRichText: true), findsOneWidget);
     });
   });
 }

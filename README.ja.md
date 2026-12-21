@@ -84,11 +84,13 @@ class Example extends StatelessWidget {
 - `builders`：ノードの種類ごとに、描くウィジェットを差し替える
   `NaturalBlockBuilders`。
 - `customRuns`：文中のカスタム（`` @`...` ``）のハンドラ。既定は空なので、文中の
-  カスタムは見た目が付くだけで、何も起きません。ブロックのカスタムは
-  `builders` の `custom` が描きます（下の「カスタムのブロック」）。
+  カスタムは見た目が付くだけで、何も起きません。
+- `customBlocks`：ブロックのカスタム（`` @``` ``）のハンドラ。下の「カスタムの
+  ブロック」を参照。
 
-`customRuns` と `builders` は `const` でなければなりません。そうでないとアナライザが
-警告します。ハンドラとビルダはトップレベルの関数として書いてください。
+`customRuns`、`customBlocks`、`builders` は `const` でなければなりません。そうで
+ないとアナライザが警告します。ハンドラとビルダはトップレベルの関数として書いて
+ください。
 
 ブロックやセルをまたいで文字を選択できるようにするには、ビューを
 `SelectionArea` で包みます。
@@ -269,20 +271,26 @@ NaturalBlockView(
 
 ## カスタムのブロック
 
-行頭の `` @``` `` で書くブロックのカスタム（`CustomNode`）は、`builders` の
-`custom` が描きます。フェンスの行の後ろが `payload`、次の行からが `text` です。
-既定の `buildCustomNode` は `text` を raw のブロックとして描き、`text` が空なら
-何も描きません。知らないカスタムでも、書いた文字は読めます。
+行頭の `` @``` `` で書くブロックのカスタム（`CustomNode`）は、`customBlocks` の
+ハンドラに `CustomBlock` として順に渡され、最初にウィジェットを返したものが
+描きます。フェンスの行の後ろが `payload`、次の行からが `text` です。どれも描かな
+ければ `text` を raw のブロックとして描き、`text` が空なら何も描きません。知らない
+カスタムでも、書いた文字は読めます。
 
 ```dart
-Widget notes(CustomNode node, NaturalBlockScope scope) =>
-    switch (payloadParts(node.payload)) {
-      (name: 'note', argument: _) => const SizedBox.shrink(),
-      _ => buildCustomNode(node, scope),
-    };
+Widget? notes(CustomBlock block) => switch (payloadParts(block.payload)) {
+  (name: 'note', argument: _) => const SizedBox.shrink(),
+  _ => null,
+};
 
-const builders = NaturalBlockBuilders(custom: notes);
+NaturalBlockView(source: source, customBlocks: const [notes]);
 ```
+
+- `block.style` は、そのブロックの装飾を付けたカスタムの区間の文字のスタイルで、
+  大きさは決まっています。中身を文字で出すときに使います。
+- ブロックのハンドラはウィジェットを返すので、文中のハンドラのように後で解放する
+  ものはありません。
+- どれも描かなかったときの見た目は `unclaimedBlock(block)` で得られます。
 
 ## ビルダ
 
@@ -308,7 +316,7 @@ const builders = NaturalBlockBuilders(text: spacedText);
     `buildTableNode`、`buildTableCellNode`、`buildTextNode`、`buildRawNode`、
     `buildCustomNode`、`buildSpacerNode`
   - ウィジェット: `RowNodeView`、`ColumnNodeView`、`TableNodeView`、
-    `TextNodeView`、`RawNodeView`、`SpacerNodeView`
+    `TextNodeView`、`RawNodeView`、`CustomNodeView`、`SpacerNodeView`
 - `SpacerNodeView` は、縦の並びの高さに上限があることを `SpacerRoom` から知った
   ときだけ、余りの高さを取ります。自前の縦の並びで伸びる余白を使うときは、
   `SpacerRoom` で知らせてください。

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
 import '../widget/column_node_view.dart';
+import '../widget/custom_node_view.dart';
 import '../widget/raw_node_view.dart';
 import '../widget/row_node_view.dart';
 import '../widget/spacer_node_view.dart';
@@ -38,15 +39,8 @@ Widget buildTableNode(TableNode node, NaturalBlockScope scope) =>
 Widget buildRawNode(RawNode node, NaturalBlockScope scope) =>
     RawNodeView(node: node, theme: scope.theme);
 
-/// A custom block no app took: its text, drawn as a raw block, so what was
-/// written still shows; nothing for an empty one.
 Widget buildCustomNode(CustomNode node, NaturalBlockScope scope) =>
-    node.text.isEmpty
-    ? const SizedBox.shrink()
-    : RawNodeView(
-        node: RawNode(text: node.text, decoration: node.decoration),
-        theme: scope.theme,
-      );
+    CustomNodeView(node: node, scope: scope);
 
 Widget buildSpacerNode(SpacerNode node, NaturalBlockScope scope) =>
     SpacerNodeView(flex: node.flex);
