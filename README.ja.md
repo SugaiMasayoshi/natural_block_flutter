@@ -222,7 +222,8 @@ NaturalBlockView(
   ```
 
   文書のフォルダなどからアプリが解決したファイルを読むには、`path` に渡します。
-  `NaturalBlockImages.localImage(run, path: resolved)` は書いた大きさに従い、
+  `NaturalBlockImages.localImage(run.text, run.style, path: resolved)` は書いた
+  大きさに従い、
   ファイルがないときは書いたとおりの中身を出します。
 
   文書の外、たとえばページの背景に画像を置くには、
@@ -243,6 +244,10 @@ NaturalBlockView(
   片方だけなら、もう片方は画像の縦横比で決まります。両方なら、その中に
   縦横比を保って収まります。どちらでも、置いた場所より大きくはなりません。
   周りの装飾（`:+` / `:-`）は画像の大きさを変えません。
+- ブロックのカスタムでも、中身を `image(...)` にすれば描けます。
+  `customBlocks` に `NaturalBlockImages.networkBlock` か `localBlock` を
+  入れます。中に行を書いたブロックは、その行が読めるよう見送ります。
+  読めない中身のブロックを見送ると、行がないので何も描かれません。
 - 場所が2つある、`width` と `height` 以外の名前がある、大きさが正の数でも
   `fill` でもない、といった読めない中身は描かずに見送ります。書いたとおりの
   文字が出るので、`widht: 800` のような書き間違いに気づけます。

@@ -228,7 +228,8 @@ NaturalBlockView(
   ```
 
   To read a file the app resolved, from the document's folder for instance,
-  pass it as `path`: `NaturalBlockImages.localImage(run, path: resolved)`
+  pass it as `path`:
+  `NaturalBlockImages.localImage(run.text, run.style, path: resolved)`
   keeps the size written and shows the payload as written when the file is
   missing.
 
@@ -250,6 +251,11 @@ NaturalBlockView(
   With one of them, the other follows the image's shape; with both, the
   image fits inside them, keeping its shape. Either way it never grows past
   its space. The decoration around it (`:+` / `:-`) does not size it.
+- A custom block draws an image too when its payload is `image(...)`:
+  include `NaturalBlockImages.networkBlock` or `localBlock` in
+  `customBlocks`. A block with lines written in it is declined, so the
+  lines still read. A block with a payload it cannot read and no lines
+  draws nothing once declined.
 - A payload it cannot read is declined, not drawn: two sources, a name
   other than `width` and `height`, or a size that is neither a positive
   number nor `fill`. It shows as written, so a slip like `widht: 800` is

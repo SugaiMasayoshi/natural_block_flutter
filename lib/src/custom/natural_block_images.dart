@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
+import 'custom_block.dart';
 import 'local_file_image_stub.dart'
     if (dart.library.io) 'local_file_image_io.dart';
 import 'run_handler.dart';
@@ -12,15 +13,26 @@ enum ImageSourceKind { network, file, relative }
 /// or `fill`. An image that cannot be drawn shows its payload as text.
 abstract final class NaturalBlockImages {
   /// Draws `image(<url>)` by fetching it.
-  static RunRendering? network(CustomRun run) => _drawn(networkImage(run));
+  static RunRendering? network(CustomRun run) =>
+      _drawn(networkImage(run.text, run.style));
 
   /// Draws `image(<path>)` or `image(file:...)` by reading the file. Declines
   /// where there is no `dart:io`, the web.
-  static RunRendering? local(CustomRun run) => _drawn(localImage(run));
+  static RunRendering? local(CustomRun run) =>
+      _drawn(localImage(run.text, run.style));
 
-  /// The image `network` draws, or null where it declines.
-  static Widget? networkImage(CustomRun run) {
-    final image = _read(run.text);
+  /// [network] for a custom block. Declines one with lines in it.
+  static Widget? networkBlock(CustomBlock block) =>
+      block.text.isEmpty ? networkImage(block.payload, block.style) : null;
+
+  /// [local] for a custom block. Declines one with lines in it.
+  static Widget? localBlock(CustomBlock block) =>
+      block.text.isEmpty ? localImage(block.payload, block.style) : null;
+
+  /// The image of a [payload] that `network` draws, or null where it declines.
+  /// One that cannot be drawn shows [payload] in [style].
+  static Widget? networkImage(String payload, TextStyle style) {
+    final image = _read(payload);
     if (image == null || kindOf(image.source) != ImageSourceKind.network) {
       return null;
     }
@@ -32,26 +44,26 @@ abstract final class NaturalBlockImages {
         image.source,
         fit: BoxFit.contain,
         semanticLabel: image.source,
-        errorBuilder: (_, _, _) => Text(run.text, style: run.style),
+        errorBuilder: (_, _, _) => Text(payload, style: style),
         loadingBuilder: (context, child, progress) => progress == null
             ? child
-            : SizedBox.square(dimension: run.style.fontSize),
+            : SizedBox.square(dimension: style.fontSize),
       ),
     );
   }
 
-  /// The image `local` draws, or null where it declines. [path] reads a file
-  /// the app resolved from the payload, a relative one for instance; an image
-  /// that cannot be drawn still shows the payload as written.
-  static Widget? localImage(CustomRun run, {String? path}) {
-    final written = _read(run.text);
+  /// The image of a [payload] that `local` draws, or null where it declines.
+  /// [path] reads a file the app resolved from the payload, a relative one for
+  /// instance; an image that cannot be drawn still shows [payload] in [style].
+  static Widget? localImage(String payload, TextStyle style, {String? path}) {
+    final written = _read(payload);
     final source = path ?? written?.source;
     if (source == null || kindOf(source) != ImageSourceKind.file) return null;
 
     final image = localFileImage(
       source,
       label: written?.source ?? source,
-      errorBuilder: (_, _, _) => Text(run.text, style: run.style),
+      errorBuilder: (_, _, _) => Text(payload, style: style),
     );
     return image == null
         ? null

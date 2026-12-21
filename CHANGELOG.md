@@ -7,6 +7,13 @@
   `unclaimedBlock` draws one none claims. `CustomBlock.style` is the style
   a custom run with its decoration would have, its size resolved.
 
+- `NaturalBlockImages.networkBlock` and `localBlock` draw a block whose
+  payload is `image(...)` and which has no lines in it.
+
+- Breaking: `NaturalBlockImages.networkImage` and `localImage` take the
+  payload and the style to show it in, not a `CustomRun`, so a block's
+  handler can use them too.
+
 - Breaking: `NaturalBlockView.customs` and `NaturalBlockScope.customs` are
   now `customRuns`, as they take handlers for custom runs only.
 

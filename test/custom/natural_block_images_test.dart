@@ -216,17 +216,73 @@ void main() {
       tester,
     ) async {
       final image = NaturalBlockImages.networkImage(
-        CustomRun(
-          text: 'image(https://example.invalid/a.png)',
-          style: const TextStyle(fontSize: 30),
-          theme: const NaturalBlockTheme(),
-          decoration: const SpanDecoration(),
-          withContext: (_) {},
-        ),
+        'image(https://example.invalid/a.png)',
+        const TextStyle(fontSize: 30),
       );
       await tester.pumpWidget(wrap(image!));
 
       expect(find.byType(Image), findsOneWidget);
+    });
+
+    testWidgets('networkBlock draws a custom block whose payload is an image', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const NaturalBlockView(
+            source: '@```image(https://example.invalid/a.png)\n```',
+            customBlocks: [NaturalBlockImages.networkBlock],
+          ),
+        ),
+      );
+
+      expect(
+        tester.widget<Image>(find.byType(Image)).semanticLabel,
+        'https://example.invalid/a.png',
+      );
+    });
+
+    testWidgets('an image block with lines in it is declined, so they show', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const NaturalBlockView(
+            source: '@```image(https://example.invalid/a.png)\nsay this\n```',
+            customBlocks: [
+              NaturalBlockImages.networkBlock,
+              NaturalBlockImages.localBlock,
+            ],
+          ),
+        ),
+      );
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('say this', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('a block image that cannot be read shows its payload at the '
+        'size of the text around it', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          const DefaultTextStyle(
+            style: TextStyle(fontSize: 40, color: Color(0xFF000000)),
+            child: NaturalBlockView(
+              source: '@```image(C:/no/such/file.png)\n```',
+              customBlocks: [NaturalBlockImages.localBlock],
+            ),
+          ),
+        ),
+      );
+      final shown = find.text('image(C:/no/such/file.png)');
+      for (var tries = 0; tries < 20 && shown.evaluate().isEmpty; tries++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+
+      expect(tester.widget<Text>(shown).style!.fontSize, 40);
     });
 
     testWidgets('network declines a local path rather than fetching it', (
@@ -339,17 +395,15 @@ void main() {
     });
 
     test('localImage reads the path an app resolved a relative one to', () {
-      final run = CustomRun(
-        text: 'image(a.png)',
-        style: const TextStyle(fontSize: 30),
-        theme: const NaturalBlockTheme(),
-        decoration: const SpanDecoration(),
-        withContext: (_) {},
-      );
+      const style = TextStyle(fontSize: 30);
 
-      expect(NaturalBlockImages.localImage(run), isNull);
+      expect(NaturalBlockImages.localImage('image(a.png)', style), isNull);
       expect(
-        NaturalBlockImages.localImage(run, path: 'C:/talk/a.png'),
+        NaturalBlockImages.localImage(
+          'image(a.png)',
+          style,
+          path: 'C:/talk/a.png',
+        ),
         isNotNull,
       );
     });
@@ -357,17 +411,14 @@ void main() {
     testWidgets('an image read from a resolved path is labelled as written', (
       tester,
     ) async {
-      final run = CustomRun(
-        text: 'image(a.png)',
-        style: const TextStyle(fontSize: 30),
-        theme: const NaturalBlockTheme(),
-        decoration: const SpanDecoration(),
-        withContext: (_) {},
-      );
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: NaturalBlockImages.localImage(run, path: 'C:/talk/a.png')!,
+          child: NaturalBlockImages.localImage(
+            'image(a.png)',
+            const TextStyle(fontSize: 30),
+            path: 'C:/talk/a.png',
+          )!,
         ),
       );
 
