@@ -21,7 +21,7 @@ Future<List<RenderParagraph>> _paragraphsOf(
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
-      child: NaturalBlockView(source: source, customs: const [_shout, _box]),
+      child: NaturalBlockView(source: source, customRuns: const [_shout, _box]),
     ),
   );
   return tester

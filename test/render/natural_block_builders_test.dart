@@ -67,7 +67,7 @@ void main() {
           home: NaturalBlockView(
             source: '^x^@`a`^\n~\n@`b`^c\n~',
             // ignore: non_const_argument_for_const_parameter
-            customs: [(run) => tappableText(run, onTap: (_) {})],
+            customRuns: [(run) => tappableText(run, onTap: (_) {})],
           ),
         ),
       );

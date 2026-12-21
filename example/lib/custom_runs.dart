@@ -12,4 +12,8 @@ RunRendering? _links(CustomRun run) => tappableText(
 
 /// Held as a const list so it compares equal across builds: one written out
 /// afresh each time would redraw every line, and lose a tap held across it.
-const appCustoms = <RunHandler>[NaturalBlockImages.network, quizChoice, _links];
+const appCustomRuns = <RunHandler>[
+  NaturalBlockImages.network,
+  quizChoice,
+  _links,
+];

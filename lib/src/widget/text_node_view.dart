@@ -78,7 +78,7 @@ class _TextNodeViewState extends State<TextNodeView> {
       line: widget.node,
       theme: theme,
       rootStyle: rootStyle,
-      customs: widget.scope.customs,
+      customRuns: widget.scope.customRuns,
     );
 
     if (from != _builtFrom) {
@@ -100,7 +100,7 @@ typedef _SpanInputs = ({
   TextNode line,
   NaturalBlockTheme theme,
   TextStyle rootStyle,
-  List<RunHandler> customs,
+  List<RunHandler> customRuns,
 });
 
 ({List<InlineSpan> spans, List<VoidCallback> disposes}) _runSpans(
@@ -135,7 +135,7 @@ typedef _SpanInputs = ({
           withContext: withContext,
         );
         RunRendering? claimed;
-        for (final handler in from.customs) {
+        for (final handler in from.customRuns) {
           try {
             claimed = handler(custom);
           } catch (exception, stack) {

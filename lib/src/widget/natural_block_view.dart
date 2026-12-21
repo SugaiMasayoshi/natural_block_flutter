@@ -27,13 +27,13 @@ sealed class NaturalBlockView extends StatefulWidget {
   /// one written afresh each build redraws every line, and a handler that
   /// reads your state would draw it once and keep it. A tap gets the current
   /// `BuildContext` through `tappableText`'s `onTap` instead.
-  final List<RunHandler> customs;
+  final List<RunHandler> customRuns;
 
   const NaturalBlockView._({
     super.key,
     required this.theme,
     required this.builders,
-    required this.customs,
+    required this.customRuns,
   });
 
   /// Parses [source] and draws it.
@@ -42,7 +42,7 @@ sealed class NaturalBlockView extends StatefulWidget {
     required String source,
     NaturalBlockTheme? theme,
     @mustBeConst NaturalBlockBuilders builders,
-    @mustBeConst List<RunHandler> customs,
+    @mustBeConst List<RunHandler> customRuns,
   }) = _SourceView;
 
   /// Draws [document] without parsing, for a tree that was parsed to be read
@@ -52,7 +52,7 @@ sealed class NaturalBlockView extends StatefulWidget {
     required DocumentNode document,
     NaturalBlockTheme? theme,
     @mustBeConst NaturalBlockBuilders builders,
-    @mustBeConst List<RunHandler> customs,
+    @mustBeConst List<RunHandler> customRuns,
   }) = _DocumentView;
 
   @override
@@ -67,7 +67,7 @@ final class _SourceView extends NaturalBlockView {
     required this.source,
     super.theme,
     super.builders = NaturalBlockBuilders.defaults,
-    super.customs = const [],
+    super.customRuns = const [],
   }) : super._();
 }
 
@@ -79,7 +79,7 @@ final class _DocumentView extends NaturalBlockView {
     required this.document,
     super.theme,
     super.builders = NaturalBlockBuilders.defaults,
-    super.customs = const [],
+    super.customRuns = const [],
   }) : super._();
 }
 
@@ -142,7 +142,7 @@ class _NaturalBlockViewState extends State<NaturalBlockView> {
     final scope = NaturalBlockScope(
       theme: theme,
       builders: widget.builders,
-      customs: widget.customs,
+      customRuns: widget.customRuns,
     );
 
     if (_cached == null ||

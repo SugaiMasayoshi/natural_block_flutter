@@ -1,3 +1,8 @@
+## Unreleased
+
+- Breaking: `NaturalBlockView.customs` and `NaturalBlockScope.customs` are
+  now `customRuns`, as they take handlers for custom runs only.
+
 ## 0.5.0
 
 - Breaking: `NaturalBlockTheme.fontScaleFor`, a function, is now

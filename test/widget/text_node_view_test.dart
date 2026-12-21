@@ -11,12 +11,12 @@ void main() {
     WidgetTester tester,
     List<InlineNode> runs, {
     NaturalBlockTheme theme = const NaturalBlockTheme(),
-    List<RunHandler> customs = const [],
+    List<RunHandler> customRuns = const [],
     TextStyle? ambient,
   }) {
     final view = TextNodeView(
       node: TextNode(children: runs),
-      scope: NaturalBlockScope(theme: theme, customs: customs),
+      scope: NaturalBlockScope(theme: theme, customRuns: customRuns),
     );
     return tester.pumpWidget(
       MaterialApp(
@@ -71,10 +71,10 @@ void main() {
       RunRendering? plainElsewhere(CustomRun run) =>
           (span: TextSpan(text: run.text, style: run.style), dispose: () {});
 
-      await pumpRuns(tester, [custom('x')], customs: [plain]);
+      await pumpRuns(tester, [custom('x')], customRuns: [plain]);
       final first = onlySpan(tester);
 
-      await pumpRuns(tester, [custom('x')], customs: [plainElsewhere]);
+      await pumpRuns(tester, [custom('x')], customRuns: [plainElsewhere]);
 
       expect(onlySpan(tester), isNot(same(first)));
     });
@@ -145,12 +145,12 @@ void main() {
 
   testWidgets('a handler that throws is reported and leaves the run to the '
       'next', (tester) async {
-    final customs = <RunHandler>[
+    final customRuns = <RunHandler>[
       (run) => run.text == 'b' ? throw StateError('broken') : null,
       (run) => (span: TextSpan(text: 'next ${run.text}'), dispose: () {}),
     ];
 
-    await pumpRuns(tester, [custom('a'), custom('b')], customs: customs);
+    await pumpRuns(tester, [custom('a'), custom('b')], customRuns: customRuns);
 
     expect(tester.takeException(), isStateError);
     expect(renderedSpans(tester).map((span) => span.text), [
@@ -161,12 +161,12 @@ void main() {
 
   testWidgets('a tap interrupted by a rebuild still fires', (tester) async {
     final tapped = <String>[];
-    final customs = <RunHandler>[
+    final customRuns = <RunHandler>[
       (run) => tappableText(run, onTap: (_) => tapped.add(run.text)),
     ];
 
     Future<void> pump() =>
-        pumpRuns(tester, [custom('press')], customs: customs);
+        pumpRuns(tester, [custom('press')], customRuns: customRuns);
 
     await pump();
 

@@ -32,7 +32,7 @@ class Notes extends StatelessWidget {
           'Details: @`https://example.com`\n'
           '^<Item^>Price^\n'
           '^Apple^>100^',
-      customs: const [links, NaturalBlockImages.network],
+      customRuns: const [links, NaturalBlockImages.network],
       theme: const NaturalBlockTheme().resolve(Theme.of(context).colorScheme),
     ),
   );

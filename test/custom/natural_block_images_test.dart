@@ -24,7 +24,7 @@ void main() {
       NaturalBlockView(
         source: source,
         theme: theme,
-        customs: const [NaturalBlockImages.network],
+        customRuns: const [NaturalBlockImages.network],
       ),
     ),
   );
@@ -154,7 +154,7 @@ void main() {
                 width: width,
                 child: NaturalBlockView(
                   source: written.replaceAll('<file>', file.path),
-                  customs: const [NaturalBlockImages.local],
+                  customRuns: const [NaturalBlockImages.local],
                 ),
               ),
             ),
@@ -247,7 +247,7 @@ void main() {
       ]) {
         await tester.pumpWidget(
           // ignore: non_const_argument_for_const_parameter
-          wrap(NaturalBlockView(source: '@`$payload`', customs: [handler])),
+          wrap(NaturalBlockView(source: '@`$payload`', customRuns: [handler])),
         );
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -272,7 +272,7 @@ void main() {
         wrap(
           const NaturalBlockView(
             source: r'@`image(C:\a.png)`',
-            customs: [NaturalBlockImages.local, NaturalBlockImages.network],
+            customRuns: [NaturalBlockImages.local, NaturalBlockImages.network],
           ),
         ),
       );
@@ -289,7 +289,7 @@ void main() {
         wrap(
           const NaturalBlockView(
             source: '@`image(https://example.invalid/a.png)`',
-            customs: [NaturalBlockImages.local, NaturalBlockImages.network],
+            customRuns: [NaturalBlockImages.local, NaturalBlockImages.network],
           ),
         ),
       );
@@ -308,7 +308,10 @@ void main() {
           wrap(
             const NaturalBlockView(
               source: '@`image(file:///a.png?v=1)`',
-              customs: [NaturalBlockImages.local, NaturalBlockImages.network],
+              customRuns: [
+                NaturalBlockImages.local,
+                NaturalBlockImages.network,
+              ],
             ),
           ),
         );
@@ -326,7 +329,7 @@ void main() {
         wrap(
           const NaturalBlockView(
             source: '@`image(assets/a.png)`',
-            customs: [NaturalBlockImages.local, NaturalBlockImages.network],
+            customRuns: [NaturalBlockImages.local, NaturalBlockImages.network],
           ),
         ),
       );

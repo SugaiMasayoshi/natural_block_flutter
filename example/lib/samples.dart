@@ -61,7 +61,7 @@ const samples = [
   ),
   Sample(
     '画像(構文の追加なし、image(url)というカスタムの慣習)\n'
-        'このアプリは NaturalBlockImages.network を customs に入れているので描画される。'
+        'このアプリは NaturalBlockImages.network を customRuns に入れているので描画される。'
         '渡さなければ読めるテキストのままで通信も起きない',
     '@`image(https://flutter.github.io/assets-for-api-docs/assets/widgets/owl.jpg)`',
   ),

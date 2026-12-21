@@ -85,7 +85,7 @@ class _SampleCard extends StatelessWidget {
             child: NaturalBlockView(
               source: sample.source,
               theme: theme,
-              customs: appCustoms,
+              customRuns: appCustomRuns,
             ),
           ),
         ],

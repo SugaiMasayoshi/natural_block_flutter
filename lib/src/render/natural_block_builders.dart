@@ -22,16 +22,16 @@ class NaturalBlockScope {
   final NaturalBlockBuilders builders;
 
   /// The handlers a custom run is offered to, in order.
-  final List<RunHandler> customs;
+  final List<RunHandler> customRuns;
 
   @internal
   const NaturalBlockScope({
     this.theme = const NaturalBlockTheme(),
     this.builders = NaturalBlockBuilders.defaults,
-    this.customs = const [],
+    this.customRuns = const [],
   });
 
-  List<Object?> get _fields => [theme, builders, customs];
+  List<Object?> get _fields => [theme, builders, customRuns];
 
   @override
   bool operator ==(Object other) =>

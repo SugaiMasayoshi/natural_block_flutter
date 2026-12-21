@@ -82,11 +82,11 @@ class Example extends StatelessWidget {
 - `theme` -- a `NaturalBlockTheme`; see "Theme" below.
 - `builders` -- a `NaturalBlockBuilders` that replaces the widget for a kind
   of node.
-- `customs` -- handlers for inline customs (`` @`...` ``). Empty by
+- `customRuns` -- handlers for inline customs (`` @`...` ``). Empty by
   default, so inline customs are styled but inert. A custom block is drawn
   by the `custom` builder (see "Custom blocks" below).
 
-`customs` and `builders` must be `const`; the analyzer warns when they are
+`customRuns` and `builders` must be `const`; the analyzer warns when they are
 not. Write handlers and builders as top-level functions.
 
 Wrap the view in a `SelectionArea` to make the text selectable across
@@ -146,7 +146,7 @@ or box off, pass `const TableBorder()` or `const BoxDecoration()`.
 ## Inline customs
 
 Your handlers decide what the payload of an `` @`...` `` means. Each
-custom is offered to the handlers in `customs` in order, and a handler
+custom is offered to the handlers in `customRuns` in order, and a handler
 declines by returning `null`.
 
 ### Tappable text
@@ -162,7 +162,7 @@ RunRendering? links(CustomRun run) {
   );
 }
 
-NaturalBlockView(source: source, customs: const [links]);
+NaturalBlockView(source: source, customRuns: const [links]);
 ```
 
 `onTap` receives the line's `BuildContext` at the time of the tap.
@@ -201,7 +201,7 @@ An image is written as an inline custom with the payload `image(<url>)`:
 ```dart
 NaturalBlockView(
   source: '@`image(https://example.com/a.png)`',
-  customs: const [NaturalBlockImages.network],
+  customRuns: const [NaturalBlockImages.network],
 );
 ```
 

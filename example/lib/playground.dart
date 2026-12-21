@@ -67,7 +67,7 @@ class _PlaygroundState extends State<Playground> {
                 builder: (context, _) => NaturalBlockView(
                   source: _controller.text,
                   theme: widget.theme,
-                  customs: appCustoms,
+                  customRuns: appCustomRuns,
                 ),
               ),
             ),

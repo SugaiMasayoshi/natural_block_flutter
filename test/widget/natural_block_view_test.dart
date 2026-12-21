@@ -51,7 +51,7 @@ void main() {
             child: NaturalBlockView(
               source: '^a^b^\nc @`x` d\n`raw`\ne',
               // ignore: non_const_argument_for_const_parameter
-              customs: [boxed],
+              customRuns: [boxed],
             ),
           ),
         ),
@@ -120,7 +120,7 @@ void main() {
             // ignore: non_const_argument_for_const_parameter
             builders: NaturalBlockBuilders(raw: raw),
             // ignore: non_const_argument_for_const_parameter
-            customs: [handler],
+            customRuns: [handler],
           ),
         ),
       );
@@ -145,12 +145,12 @@ void main() {
         ),
       );
 
-      final customs = <RunHandler>[reads];
+      final customRuns = <RunHandler>[reads];
       Widget view(double width) => MediaQuery(
         data: MediaQueryData(size: Size(width, 600)),
         child: MaterialApp(
           // ignore: non_const_argument_for_const_parameter
-          home: NaturalBlockView(source: '@`x`', customs: customs),
+          home: NaturalBlockView(source: '@`x`', customRuns: customRuns),
         ),
       );
 
@@ -195,11 +195,11 @@ void main() {
         return null;
       }
 
-      final customs = <RunHandler>[counting];
+      final customRuns = <RunHandler>[counting];
 
       Widget view(String source) => MaterialApp(
         // ignore: non_const_argument_for_const_parameter
-        home: NaturalBlockView(source: source, customs: customs),
+        home: NaturalBlockView(source: source, customRuns: customRuns),
       );
 
       await tester.pumpWidget(view('<one @`a`\n<two @`b`'));
@@ -220,7 +220,7 @@ void main() {
       Widget view({
         NaturalBlockTheme? theme,
         NaturalBlockBuilders builders = NaturalBlockBuilders.defaults,
-        List<RunHandler>? customs,
+        List<RunHandler>? customRuns,
       }) => MaterialApp(
         home: NaturalBlockView(
           source: '@`tap`',
@@ -228,18 +228,18 @@ void main() {
           // ignore: non_const_argument_for_const_parameter
           builders: builders,
           // ignore: non_const_argument_for_const_parameter
-          customs: customs ?? wired,
+          customRuns: customRuns ?? wired,
         ),
       );
 
-      await tester.pumpWidget(view(customs: inert));
+      await tester.pumpWidget(view(customRuns: inert));
       expect(renderedSpans(tester).single.recognizer, isNull);
 
       await tester.pumpWidget(view());
       expect(
         renderedSpans(tester).single.recognizer,
         isNotNull,
-        reason: 'customs',
+        reason: 'customRuns',
       );
 
       const sized = NaturalBlockTheme(

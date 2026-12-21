@@ -83,11 +83,11 @@ class Example extends StatelessWidget {
 - `theme`：`NaturalBlockTheme`。下の「テーマ」を参照。
 - `builders`：ノードの種類ごとに、描くウィジェットを差し替える
   `NaturalBlockBuilders`。
-- `customs`：文中のカスタム（`` @`...` ``）のハンドラ。既定は空なので、文中の
+- `customRuns`：文中のカスタム（`` @`...` ``）のハンドラ。既定は空なので、文中の
   カスタムは見た目が付くだけで、何も起きません。ブロックのカスタムは
   `builders` の `custom` が描きます（下の「カスタムのブロック」）。
 
-`customs` と `builders` は `const` でなければなりません。そうでないとアナライザが
+`customRuns` と `builders` は `const` でなければなりません。そうでないとアナライザが
 警告します。ハンドラとビルダはトップレベルの関数として書いてください。
 
 ブロックやセルをまたいで文字を選択できるようにするには、ビューを
@@ -143,7 +143,7 @@ Material のアプリでは、`package:natural_block_flutter/material.dart` の
 ## 文中のカスタム
 
 `` @`...` `` の中身が何を意味するかは、ハンドラが決めます。各カスタムは
-`customs` のハンドラに順に渡され、ハンドラは `null` を返して見送れます。
+`customRuns` のハンドラに順に渡され、ハンドラは `null` を返して見送れます。
 
 ### タップできる文字
 
@@ -158,7 +158,7 @@ RunRendering? links(CustomRun run) {
   );
 }
 
-NaturalBlockView(source: source, customs: const [links]);
+NaturalBlockView(source: source, customRuns: const [links]);
 ```
 
 `onTap` は、タップした時点のその行の `BuildContext` を受け取ります。
@@ -197,7 +197,7 @@ RunRendering? mentions(CustomRun run) {
 ```dart
 NaturalBlockView(
   source: '@`image(https://example.com/a.png)`',
-  customs: const [NaturalBlockImages.network],
+  customRuns: const [NaturalBlockImages.network],
 );
 ```
 

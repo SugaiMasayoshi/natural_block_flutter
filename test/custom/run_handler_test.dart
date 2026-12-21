@@ -23,7 +23,7 @@ void main() {
           NaturalBlockView(
             source: '@`tap me` plain',
             // ignore: non_const_argument_for_const_parameter
-            customs: [
+            customRuns: [
               (run) => tappableText(run, onTap: (_) => tapped.add(run.text)),
             ],
           ),
@@ -40,7 +40,7 @@ void main() {
 
     testWidgets('a tap gets the context as it is when tapped', (tester) async {
       int? maxLines;
-      final customs = <RunHandler>[
+      final customRuns = <RunHandler>[
         (run) => tappableText(
           run,
           onTap: (context) => maxLines = DefaultTextStyle.of(context).maxLines,
@@ -50,7 +50,7 @@ void main() {
         home: DefaultTextStyle.merge(
           maxLines: lines,
           // ignore: non_const_argument_for_const_parameter
-          child: NaturalBlockView(source: '@`x`', customs: customs),
+          child: NaturalBlockView(source: '@`x`', customRuns: customRuns),
         ),
       );
 
@@ -69,7 +69,7 @@ void main() {
           NaturalBlockView(
             source: '@`x`',
             // ignore: non_const_argument_for_const_parameter
-            customs: [
+            customRuns: [
               (run) {
                 run.withContext((_) {});
                 return null;
@@ -115,7 +115,7 @@ void main() {
             source:
                 '@`user(alice)` and @`image(https://example.invalid/a.png)`',
             // ignore: non_const_argument_for_const_parameter
-            customs: [mentions, NaturalBlockImages.network],
+            customRuns: [mentions, NaturalBlockImages.network],
           ),
         ),
       );
@@ -139,7 +139,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           // ignore: non_const_argument_for_const_parameter
-          home: NaturalBlockView(source: '@`x`', customs: [first, second]),
+          home: NaturalBlockView(source: '@`x`', customRuns: [first, second]),
         ),
       );
 
@@ -156,10 +156,10 @@ void main() {
         dispose: () => released++,
       );
 
-      final customs = <RunHandler>[counting];
+      final customRuns = <RunHandler>[counting];
       Widget view(String source) => MaterialApp(
         // ignore: non_const_argument_for_const_parameter
-        home: NaturalBlockView(source: source, customs: customs),
+        home: NaturalBlockView(source: source, customRuns: customRuns),
       );
 
       await tester.pumpWidget(view('one @`x`'));

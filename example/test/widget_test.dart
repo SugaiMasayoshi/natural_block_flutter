@@ -27,7 +27,7 @@ void main() {
         home: Scaffold(
           body: NaturalBlockView(
             source: 'Q\n@`wrong(A→no)` @`correct(B→yes)`',
-            customs: appCustoms,
+            customRuns: appCustomRuns,
           ),
         ),
       ),
