@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:natural_block/natural_block.dart';
 
+import '../custom/first_claimed.dart';
 import '../custom/run_handler.dart';
 import '../render/natural_block_builders.dart';
 import '../theme/natural_block_theme.dart';
@@ -134,25 +135,11 @@ typedef _SpanInputs = ({
           decoration: run.decoration,
           withContext: withContext,
         );
-        RunRendering? claimed;
-        for (final handler in from.customRuns) {
-          try {
-            claimed = handler(custom);
-          } catch (exception, stack) {
-            FlutterError.reportError(
-              FlutterErrorDetails(
-                exception: exception,
-                stack: stack,
-                library: 'natural_block_flutter',
-                context: ErrorDescription(
-                  'while a RunHandler drew "${run.text}"',
-                ),
-              ),
-            );
-            claimed = null;
-          }
-          if (claimed != null) break;
-        }
+        final claimed = firstClaimed(
+          from.customRuns,
+          custom,
+          written: run.text,
+        );
 
         if (claimed == null) {
           return NodeSpan(node: run, text: run.text, style: style);
