@@ -17,6 +17,11 @@
 - Breaking: `NaturalBlockView.customs` and `NaturalBlockScope.customs` are
   now `customRuns`, as they take handlers for custom runs only.
 
+- Breaking: a table's cells are drawn in the alignment they hold, which the
+  parser has already combined with their column's. A `tableCell` builder gets
+  the parsed cell, with its `start` and `end`, and an empty `TableCellNode`
+  where a row is short.
+
 ## 0.5.0
 
 - Breaking: `NaturalBlockTheme.fontScaleFor`, a function, is now
